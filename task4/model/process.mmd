@@ -1,0 +1,34 @@
+stateDiagram-v2
+    [*] --> Received: бібліотекар надсилає createLoan
+    Received --> Validation
+    state Validation {
+        state Records {
+            [*] --> FindRecords
+            FindRecords --> RecordsResult: зберегти found або notFound
+            RecordsResult --> [*]
+        }
+        --
+        state Dates {
+            [*] --> CheckDates
+            CheckDates --> DatesResult: зберегти valid або invalid
+            DatesResult --> [*]
+        }
+    }
+    Validation --> Decision: обидві перевірки завершено
+    state Decision <<choice>>
+    Decision --> Failure: [дати некоректні]
+    Decision --> Failure: [дати коректні і запис відсутній]
+    Decision --> AtomicIssue: [дати коректні і записи існують]
+    AtomicIssue --> Success: створено одну видачу
+    AtomicIssue --> Failure: примірник уже виданий
+    Success --> Displayed: система → бібліотекар, номер видачі та строк
+    Failure --> Displayed: система → бібліотекар, причина відмови
+    Displayed --> [*]: завершити без очікування підтвердження
+    state Received: Запит отримано
+    state Validation: Паралельна перевірка
+    state FindRecords: Знайти читача і примірник
+    state CheckDates: Порівняти дати
+    state AtomicIssue: Атомарно перевірити доступність і створити
+    state Success: Успіх
+    state Failure: Відмова без нової видачі
+    state Displayed: Результат передано бібліотекарю
