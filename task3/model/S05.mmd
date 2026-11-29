@@ -1,32 +1,56 @@
 sequenceDiagram
     actor A as Бібліотекар A
     actor B as Бібліотекар B
+    participant UA as Робоче місце A
+    participant UB as Робоче місце B
     participant API as API видачі
     participant S as Сервіс видачі
     participant R as Сховище бібліотеки
-    par запит A
-        A->>API: createLoan(reader1, copy101, dates)
-    and запит B
-        B->>API: createLoan(reader2, copy101, dates)
+    par надходження A
+        A->>UA: оформитиВидачу(requestA)
+        UA->>API: createLoan(requestA)
+    and надходження B
+        B->>UB: оформитиВидачу(requestB)
+        UB->>API: createLoan(requestB)
     end
+    Note over API,R: Показано допустимий порядок A, потім B
     activate API
-    API->>S: issueCopy(requestA), issueCopy(requestB)
+    API->>S: issueCopy(requestA)
     activate S
-    S->>R: validateReadersCopyAndDates(requests)
-    R-->>S: valid
-    Note over S,R: Порядок переможця недетермінований, показано A першим
-    S->>R: createLoanIfAvailable(requestA)
-    activate R
-    R-->>S: created(loanId)
-    deactivate R
-    S->>R: createLoanIfAvailable(requestB)
-    activate R
-    opt видача A вже зафіксована
-        R-->>S: unavailable
+    par існування записів
+        S->>R: findReaderAndCopy(readerA, copy101)
+        R-->>S: reader, copy
+    and дати
+        S->>S: validateDates(requestA)
     end
-    deactivate R
-    S-->>API: результати відповідних запитів
+    opt записи існують і дати коректні
+        S->>R: createLoanIfAvailable(requestA)
+        activate R
+        R-->>S: created(loanId, dueOn)
+        deactivate R
+        S-->>API: resultA
+    end
     deactivate S
-    API-->>A: success(loanId) у показаному порядку
-    API-->>B: rejected(copyUnavailable) у показаному порядку
+    API-->>UA: resultA
     deactivate API
+    UA-->>A: показатиРезультат(resultA)
+    activate API
+    API->>S: issueCopy(requestB)
+    activate S
+    par існування записів
+        S->>R: findReaderAndCopy(readerB, copy101)
+        R-->>S: reader, copy
+    and дати
+        S->>S: validateDates(requestB)
+    end
+    opt записи існують і дати коректні
+        S->>R: createLoanIfAvailable(requestB)
+        activate R
+        R-->>S: unavailable
+        deactivate R
+        S-->>API: resultB
+    end
+    deactivate S
+    API-->>UB: resultB
+    deactivate API
+    UB-->>B: показатиРезультат(resultB)

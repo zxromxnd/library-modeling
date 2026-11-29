@@ -4,21 +4,26 @@ sequenceDiagram
     participant API as API видачі
     participant S as Сервіс видачі
     participant R as Сховище бібліотеки
-    B->>UI: оформитиВидачу(readerId, copyId, dates)
+    B->>UI: оформитиВидачу(request)
     UI->>API: createLoan(request)
     activate API
     API->>S: issueCopy(request)
     activate S
-    S->>R: findReaderAndCopy(readerId, copyId)
-    R-->>S: reader, copy
+    par існування записів
+        S->>R: findReaderAndCopy(readerId, copyId)
+        activate R
+        R-->>S: recordsResult
+        deactivate R
+    and дати
+        S->>S: validateDates(issuedOn, dueOn)
+    end
     alt записи існують і дати коректні
         S->>R: createLoanIfAvailable(request)
         activate R
-        Note over R: Атомарна перевірка доступності та створення
         R-->>S: created(loanId, dueOn)
         deactivate R
         S-->>API: success(loanId, dueOn)
-    else передумова змінилася
+    else передумови не виконано
         S-->>API: rejected(reason)
     end
     deactivate S
