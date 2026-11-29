@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor B as Бібліотекар
+    participant UI as Робоче місце
+    participant API as API видачі
+    participant S as Сервіс видачі
+    participant R as Сховище бібліотеки
+    B->>UI: оформитиВидачу(readerId, copyId, dates)
+    UI->>API: createLoan(request)
+    activate API
+    API->>S: issueCopy(request)
+    activate S
+    S->>R: findReaderAndCopy(readerId, copyId)
+    R-->>S: reader, copy
+    alt записи існують і дати коректні
+        S->>R: createLoanIfAvailable(request)
+        activate R
+        Note over R: Атомарна перевірка доступності та створення
+        R-->>S: created(loanId, dueOn)
+        deactivate R
+        S-->>API: success(loanId, dueOn)
+    else передумова змінилася
+        S-->>API: rejected(reason)
+    end
+    deactivate S
+    API-->>UI: result
+    deactivate API
+    UI-->>B: показатиРезультат(result)

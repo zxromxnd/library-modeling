@@ -1,0 +1,20 @@
+sequenceDiagram
+    actor B as Бібліотекар
+    participant UI as Робоче місце
+    participant API as API видачі
+    participant S as Сервіс видачі
+    participant R as Сховище бібліотеки
+    B->>UI: оформитиВидачу(readerId, copyId, dates)
+    UI->>API: createLoan(request)
+    activate API
+    API->>S: issueCopy(request)
+    activate S
+    S->>R: findReader(readerId)
+    R-->>S: notFound
+    opt читача немає
+        S-->>API: rejected(readerNotFound)
+    end
+    deactivate S
+    API-->>UI: result
+    deactivate API
+    UI-->>B: показатиРезультат(result)

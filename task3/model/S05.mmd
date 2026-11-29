@@ -1,0 +1,32 @@
+sequenceDiagram
+    actor A as Бібліотекар A
+    actor B as Бібліотекар B
+    participant API as API видачі
+    participant S as Сервіс видачі
+    participant R as Сховище бібліотеки
+    par запит A
+        A->>API: createLoan(reader1, copy101, dates)
+    and запит B
+        B->>API: createLoan(reader2, copy101, dates)
+    end
+    activate API
+    API->>S: issueCopy(requestA), issueCopy(requestB)
+    activate S
+    S->>R: validateReadersCopyAndDates(requests)
+    R-->>S: valid
+    Note over S,R: Порядок переможця недетермінований; показано A першим
+    S->>R: createLoanIfAvailable(requestA)
+    activate R
+    R-->>S: created(loanId)
+    deactivate R
+    S->>R: createLoanIfAvailable(requestB)
+    activate R
+    opt видача A вже зафіксована
+        R-->>S: unavailable
+    end
+    deactivate R
+    S-->>API: результати відповідних запитів
+    deactivate S
+    API-->>A: success(loanId) у показаному порядку
+    API-->>B: rejected(copyUnavailable) у показаному порядку
+    deactivate API
