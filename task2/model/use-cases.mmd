@@ -5,8 +5,12 @@ flowchart LR
       register(["Зареєструвати читача"])
       returnCopy(["Прийняти повернення"])
       catalog(["Вести каталог"])
+      search(["Знайти примірник"])
     end
     librarian --- issue
     librarian --- register
     librarian --- returnCopy
     librarian --- catalog
+    issue -. "«include»" .-> search
+    returnCopy -. "«include»" .-> search
+    register -. "«extend» [читача немає, бібліотекар обрав реєстрацію]" .-> issue
