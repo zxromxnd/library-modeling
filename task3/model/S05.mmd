@@ -14,7 +14,7 @@ sequenceDiagram
     activate S
     S->>R: validateReadersCopyAndDates(requests)
     R-->>S: valid
-    Note over S,R: Порядок переможця недетермінований; показано A першим
+    Note over S,R: Порядок переможця недетермінований, показано A першим
     S->>R: createLoanIfAvailable(requestA)
     activate R
     R-->>S: created(loanId)
