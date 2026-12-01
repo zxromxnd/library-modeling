@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor B as Бібліотекар
+    participant UI as Робоче місце
+    participant API as API
+    participant S as Сервіс бібліотеки
+    participant R as Сховище
+    B->>UI: оформитиВидачу(request)
+    UI->>API: createLoan(request)
+    activate API
+    API->>S: issueCopy(request)
+    activate S
+    par перевірка читача та примірника
+        S->>R: findReaderAndCopy(readerId, copyId)
+        activate R
+        R-->>S: recordsFound
+        deactivate R
+    and перевірка дат
+        S->>S: validateDates(dates)
+    end
+    S->>R: createLoanIfAvailable(request)
+    alt сховище підтвердило відкат
+        R-->>S: rolledBack(storageError)
+        S-->>API: failed(storageError)
+    end
+    deactivate S
+    API-->>UI: failed(storageError)
+    deactivate API
+    UI-->>B: помилка збереження, видачу не створено

@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor B as Бібліотекар
+    participant UI as Робоче місце
+    participant API as API
+    participant S as Сервіс бібліотеки
+    participant R as Сховище
+    B->>UI: оформитиВидачу(request)
+    UI->>API: createLoan(request)
+    activate API
+    API->>S: issueCopy(request)
+    activate S
+    par перевірка записів
+        S->>R: findReaderAndCopy(readerId, copyId)
+        R-->>S: readerNotFound
+    and перевірка дат
+        S->>S: validateDates(dates)
+    end
+    S->>S: collectErrors()
+    alt список помилок непорожній
+        S-->>API: rejected(readerNotFound, invalidDates)
+    end
+    deactivate S
+    API-->>UI: errors
+    deactivate API
+    UI-->>B: показати обидві помилки та запропонувати реєстрацію
