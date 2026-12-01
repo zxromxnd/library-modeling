@@ -1,0 +1,43 @@
+sequenceDiagram
+    actor B as Бібліотекар
+    participant UI as Робоче місце
+    participant API as API
+    participant S as Сервіс бібліотеки
+    participant R as Сховище
+    B->>UI: оформитиВидачу(request)
+    UI->>API: createLoan(request)
+    activate API
+    API->>S: issueCopy(request)
+    activate S
+    par перевірка читача та примірника
+        S->>R: findReaderAndCopy(readerId, copyId)
+        activate R
+        R-->>S: recordsFound
+        deactivate R
+    and перевірка дат
+        S->>S: validateDates(dates)
+    end
+    S->>R: createLoanIfAvailable(request)
+    R-->>S: created(loanId)
+    S-->>API: success(loanId)
+    deactivate S
+    API--xUI: відповідь втрачено
+    deactivate API
+    UI->>UI: responseTimeout()
+    UI-->>B: результат невідомий, перевірте історію
+    B->>UI: відкритиІсторію(readerId, copyId)
+    UI->>API: getLoanHistory(readerId, copyId)
+    activate API
+    API->>S: getLoanHistory(readerId, copyId)
+    activate S
+    S->>R: findLoans(readerId, copyId)
+    R-->>S: history
+    S-->>API: history
+    deactivate S
+    API-->>UI: history
+    deactivate API
+    UI-->>B: показатиІсторію(history)
+    opt видачу знайдено
+        B->>UI: завершити без повтору
+    end
+    Note over B,R: Відсутність запису сама не доводить завершення попереднього запиту. Автоповтору немає.
