@@ -24,11 +24,23 @@ stateDiagram-v2
         }
     }
     Validation --> Decision: обидві перевірки завершено
-    Decision --> Failure: [дати некоректні]
-    Decision --> Failure: [дати коректні і запис відсутній]
+    Decision --> Failure: [є помилки] зібрати всі незалежні помилки
     Decision --> AtomicIssue: [дати коректні і записи існують]
     AtomicIssue --> Success: створено одну видачу
     AtomicIssue --> Failure: примірник уже виданий
+    AtomicIssue --> Failure: підтверджено відкат після збою
+    state "Результат невідомий" as Unknown
+    state "Ручна перевірка історії" as History
+    state "Запропонувати реєстрацію" as RegistrationChoice
+    state "Реєстрація читача" as Register
+    Failure --> RegistrationChoice: [читач відсутній] система показує всі помилки та пропонує реєстрацію
+    RegistrationChoice --> Register: бібліотекар обрав реєстрацію
+    RegistrationChoice --> Displayed: бібліотекар скасував
+    Register --> Received: читача збережено, повторити перевірки
+    Register --> Displayed: помилка реєстрації, повідомити бібліотекаря
+    AtomicIssue --> Unknown: відповідь втрачено або тайм-аут
+    Unknown --> History: система просить бібліотекаря перевірити історію
+    History --> Displayed: результат показано, автоматичного повтору немає
     Success --> Displayed: система → бібліотекар, номер видачі та строк
-    Failure --> Displayed: система → бібліотекар, причина відмови
+    Failure --> Displayed: [читач існує] система → бібліотекар, усі помилки
     Displayed --> [*]: завершити без очікування підтвердження
