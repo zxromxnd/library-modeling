@@ -26,4 +26,4 @@
 
 Я перевіряв відповідність spec, моделі й рендеру та розбирав [A01-A08](ai/audit.md). Попередньої моделі для першого завдання немає. [Нові відповіді й уточнення](ai/review-responses.md). Технічну регенерацію SVG виконав Codex; вона не замінює особистий аудит.
 
-Початковий PR: https://github.com/zxromxnd/library-modeling/pull/1. Поточні виправлення ще локальні.
+Початковий PR: https://github.com/zxromxnd/library-modeling/pull/1. Виправлення опубліковано у гілці lab1-audit-fix.
