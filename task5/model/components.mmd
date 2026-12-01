@@ -10,6 +10,12 @@ flowchart LR
       IService(("IIssueCopy"))
       IStore(("ILibraryStore"))
       IData(("IDataSession"))
+      Auth["«component» Аутентифікація"]
+      IAuth(("IAuthentication"))
+      Auth -- provides --> IAuth
+      UI -. requires .-> IAuth
+      API -. requires .-> IAuth
+      Auth -. requires .-> IData
       UI -. requires .-> IApi
       API -- provides --> IApi
       API -. requires .-> IService
