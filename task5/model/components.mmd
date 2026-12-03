@@ -6,9 +6,9 @@ flowchart LR
       Service["«component» Сервіс видачі"]
       Data["«component» Data Access"]
       DB[("Бібліотечні дані")]
-      IApi(("ILoanAPI"))
-      IService(("IIssueCopy"))
-      IStore(("ILibraryStore"))
+      IApi(("ILoanAPI: createLoan, registerReader, getLoanHistory, findCopy"))
+      IService(("IIssueCopy: issueCopy, registerReader, getLoanHistory, findCopy"))
+      IStore(("ILibraryStore: findReaderAndCopy, createLoanIfAvailable, insertReader, findLoans, findCopy"))
       IData(("IDataSession"))
       Auth["«component» Аутентифікація"]
       IAuth(("IAuthentication"))

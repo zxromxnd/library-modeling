@@ -2,9 +2,9 @@
 
 | Інтерфейс | Постачальник | Споживач | Операції / джерело |
 |---|---|---|---|
-| ILoanAPI | API | UI | createLoan, registerReader, getLoanHistory; S01-S11 |
-| IIssueCopy | Сервіс | API | issueCopy, registerReader, getLoanHistory; F01-F11 |
-| ILibraryStore | Data Access | Сервіс | findReaderAndCopy, createLoanIfAvailable, insertReader, findLoans; ER та S01-S11 |
+| ILoanAPI | API | UI | createLoan, registerReader, getLoanHistory, findCopy; S01-S11, F12 |
+| IIssueCopy | Сервіс | API | issueCopy, registerReader, getLoanHistory, findCopy; F01-F12 |
+| ILibraryStore | Data Access | Сервіс | findReaderAndCopy, createLoanIfAvailable, insertReader, findLoans, findCopy; ER, S01-S11, F12 |
 | IDataSession | БД | Data Access, Аутентифікація | атомарні операції, читання службових облікових записів; P2, N04 |
 | IAuthentication | Аутентифікація | UI, API | login, validateSession; N04 |
 
