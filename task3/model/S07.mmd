@@ -29,8 +29,13 @@ sequenceDiagram
     end
     alt повторні перевірки успішні
         S->>R: createLoanIfAvailable(request)
-        R-->>S: created або unavailable
-        S-->>API: result
+        alt примірник доступний у момент атомарного запису
+            R-->>S: created(loanId, dueOn)
+            S-->>API: success(loanId, dueOn)
+        else примірник уже зайнятий
+            R-->>S: unavailable
+            S-->>API: rejected(copyUnavailable)
+        end
     else помилки валідації
         S-->>API: rejected(errors)
     end
