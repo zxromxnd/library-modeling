@@ -35,7 +35,7 @@ stateDiagram-v2
     state "Реєстрація читача" as Register
     Failure --> RegistrationChoice: [читач відсутній] система показує всі помилки та пропонує реєстрацію
     RegistrationChoice --> Register: бібліотекар обрав реєстрацію
-    RegistrationChoice --> Delivery: бібліотекар надсилає cancel; UI показує скасування без записів
+    RegistrationChoice --> Delivery: бібліотекар надсилає cancel, UI показує скасування без записів
     Register --> Received: читача збережено, повторити перевірки
     Register --> Delivery: API надсилає registrationFailed після підтвердженого відкату
     note right of Register
@@ -57,3 +57,4 @@ stateDiagram-v2
     Delivery --> Unknown: UI отримує responseTimeout, відповідь втрачено
     Failure --> Delivery: [читач існує] API надсилає rejected(errors) до UI
     Displayed --> [*]: завершити без очікування підтвердження
+
