@@ -15,7 +15,9 @@ flowchart LR
       Auth -- provides --> IAuth
       UI -. requires .-> IAuth
       API -. requires .-> IAuth
-      Auth -. requires .-> IData
+      IAccounts(("IAccountStore"))
+      DB -- provides --> IAccounts
+      Auth -. requires .-> IAccounts
       UI -. requires .-> IApi
       API -- provides --> IApi
       API -. requires .-> IService
