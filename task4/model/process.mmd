@@ -35,9 +35,13 @@ stateDiagram-v2
     state "Реєстрація читача" as Register
     Failure --> RegistrationChoice: [читач відсутній] система показує всі помилки та пропонує реєстрацію
     RegistrationChoice --> Register: бібліотекар обрав реєстрацію
-    RegistrationChoice --> Displayed: бібліотекар скасував
+    RegistrationChoice --> Delivery: бібліотекар надсилає cancel; UI показує скасування без записів
     Register --> Received: читача збережено, повторити перевірки
-    Register --> Displayed: помилка реєстрації, повідомити бібліотекаря
+    Register --> Delivery: API надсилає registrationFailed після підтвердженого відкату
+    note right of Register
+        Читач зберігається окремо від видачі.
+        Відмова повторної видачі не видаляє читача.
+    end note
     AtomicIssue --> Unknown: відповідь втрачено або тайм-аут
     Unknown --> History: система просить бібліотекаря перевірити історію
     state "Історія отримана" as HistoryDecision
