@@ -71,3 +71,15 @@ stateDiagram-v2
     Failure --> Delivery: [читач існує] API надсилає rejected(errors) до UI
     Displayed --> [*]: завершити без очікування підтвердження
 ```
+
+## Відтворення
+
+З кореня репозиторію:
+
+```powershell
+npm install --no-save @mermaid-js/mermaid-cli@12.0.0
+powershell -ExecutionPolicy Bypass -File tools/render-models.ps1
+python tools/check_models.py
+```
+
+Для встановленого Edge передати скрипту параметр `-BrowserPath "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"`. Перша команда встановлює інструмент рендеру; SQL, база даних або сервер застосунку не потрібні.
