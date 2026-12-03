@@ -40,7 +40,13 @@ stateDiagram-v2
     Register --> Displayed: помилка реєстрації, повідомити бібліотекаря
     AtomicIssue --> Unknown: відповідь втрачено або тайм-аут
     Unknown --> History: система просить бібліотекаря перевірити історію
-    History --> Displayed: результат показано, автоматичного повтору немає
+    state "Історія отримана" as HistoryDecision
+    state "Невизначеність збережено, повтор заблоковано" as Pending
+    History --> HistoryDecision: API передає history до UI
+    HistoryDecision --> Displayed: [видачу знайдено] UI показує номер і строк
+    HistoryDecision --> Pending: [видачу не знайдено] UI повідомляє про невизначеність
+    History --> Pending: responseTimeout під час читання історії
+    Pending --> [*]: завершити перегляд без повторного createLoan
     state "Передати результат через UI" as Delivery
     Success --> Delivery: API надсилає success(loanId, dueOn) до UI
     Delivery --> Displayed: UI показує результат бібліотекарю
