@@ -16,3 +16,5 @@
 A7: пошук примірника F12 трасується через findCopy(inventoryNumber) у ILoanAPI, IIssueCopy та ILibraryStore; результат copy або notFound.
 
 A8: аутентифікація читає службові записи через IAccountStore, Data Access використовує IDataSession для предметних транзакцій. Обидва інтерфейси надає одна БД.
+
+A9: у contracts.md трасувати кожний компонент і кожну required/provided залежність до конкретних F/N, сценаріїв, станів або ER; БД явно позначена компонентом.
