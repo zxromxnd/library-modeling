@@ -35,12 +35,25 @@ stateDiagram-v2
     state "Реєстрація читача" as Register
     Failure --> RegistrationChoice: [читач відсутній] система показує всі помилки та пропонує реєстрацію
     RegistrationChoice --> Register: бібліотекар обрав реєстрацію
-    RegistrationChoice --> Displayed: бібліотекар скасував
+    RegistrationChoice --> Delivery: бібліотекар надсилає cancel; UI показує скасування без записів
     Register --> Received: читача збережено, повторити перевірки
-    Register --> Displayed: помилка реєстрації, повідомити бібліотекаря
+    Register --> Delivery: API надсилає registrationFailed після підтвердженого відкату
+    note right of Register
+        Читач зберігається окремо від видачі.
+        Відмова повторної видачі не видаляє читача.
+    end note
     AtomicIssue --> Unknown: відповідь втрачено або тайм-аут
     Unknown --> History: система просить бібліотекаря перевірити історію
-    History --> Displayed: результат показано, автоматичного повтору немає
-    Success --> Displayed: система → бібліотекар, номер видачі та строк
-    Failure --> Displayed: [читач існує] система → бібліотекар, усі помилки
+    state "Історія отримана" as HistoryDecision
+    state "Невизначеність збережено, повтор заблоковано" as Pending
+    History --> HistoryDecision: API передає history до UI
+    HistoryDecision --> Displayed: [видачу знайдено] UI показує номер і строк
+    HistoryDecision --> Pending: [видачу не знайдено] UI повідомляє про невизначеність
+    History --> Pending: responseTimeout під час читання історії
+    Pending --> [*]: завершити перегляд без повторного createLoan
+    state "Передати результат через UI" as Delivery
+    Success --> Delivery: API надсилає success(loanId, dueOn) до UI
+    Delivery --> Displayed: UI показує результат бібліотекарю
+    Delivery --> Unknown: UI отримує responseTimeout, відповідь втрачено
+    Failure --> Delivery: [читач існує] API надсилає rejected(errors) до UI
     Displayed --> [*]: завершити без очікування підтвердження

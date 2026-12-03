@@ -10,7 +10,9 @@ sequenceDiagram
     API->>S: registerReader(data)
     activate S
     S->>R: insertReader(data)
+    activate R
     R-->>S: readerId
+    deactivate R
     S-->>API: registered(readerId)
     deactivate S
     API-->>UI: registered(readerId)
@@ -29,8 +31,15 @@ sequenceDiagram
     end
     alt повторні перевірки успішні
         S->>R: createLoanIfAvailable(request)
-        R-->>S: created або unavailable
-        S-->>API: result
+        activate R
+        alt примірник доступний у момент атомарного запису
+            R-->>S: created(loanId, dueOn)
+            S-->>API: success(loanId, dueOn)
+        else примірник уже зайнятий
+            R-->>S: unavailable
+            S-->>API: rejected(copyUnavailable)
+        end
+        deactivate R
     else помилки валідації
         S-->>API: rejected(errors)
     end
