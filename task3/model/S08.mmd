@@ -11,7 +11,9 @@ sequenceDiagram
     activate S
     par перевірка записів
         S->>R: findReaderAndCopy(readerId, copyId)
+        activate R
         R-->>S: readerNotFound
+        deactivate R
     and перевірка дат
         S->>S: validateDates(dates)
     end

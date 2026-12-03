@@ -19,7 +19,9 @@ sequenceDiagram
     activate S
     par існування записів
         S->>R: findReaderAndCopy(readerA, copy101)
+        activate R
         R-->>S: reader, copy
+        deactivate R
     and дати
         S->>S: validateDates(requestA)
     end
@@ -39,7 +41,9 @@ sequenceDiagram
     activate S
     par існування записів
         S->>R: findReaderAndCopy(readerB, copy101)
+        activate R
         R-->>S: reader, copy
+        deactivate R
     and дати
         S->>S: validateDates(requestB)
     end

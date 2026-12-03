@@ -18,10 +18,12 @@ sequenceDiagram
         S->>S: validateDates(dates)
     end
     S->>R: createLoanIfAvailable(request)
+    activate R
     alt сховище підтвердило відкат
         R-->>S: rolledBack(storageError)
         S-->>API: failed(storageError)
     end
+    deactivate R
     deactivate S
     API-->>UI: failed(storageError)
     deactivate API
