@@ -18,8 +18,15 @@ sequenceDiagram
         S->>S: validateDates(dates)
     end
     S->>R: createLoanIfAvailable(request)
-    R-->>S: created(loanId)
-    S-->>API: success(loanId)
+    activate R
+    alt запис підтверджено
+        R-->>S: created(loanId)
+        S-->>API: success(loanId)
+    else відкат підтверджено серверу
+        R-->>S: rolledBack(storageError)
+        S-->>API: failed(storageError)
+    end
+    deactivate R
     deactivate S
     API--xUI: відповідь втрачено
     deactivate API
@@ -31,13 +38,17 @@ sequenceDiagram
     API->>S: getLoanHistory(readerId, copyId)
     activate S
     S->>R: findLoans(readerId, copyId)
+    activate R
     R-->>S: history
+    deactivate R
     S-->>API: history
     deactivate S
     API-->>UI: history
     deactivate API
     UI-->>B: показатиІсторію(history)
-    opt видачу знайдено
+    alt видачу знайдено
         B->>UI: завершити без повтору
+    else видачу поки не знайдено
+        UI-->>B: стан попереднього запиту ще потребує перевірки
     end
     Note over B,R: Відсутність запису сама не доводить завершення попереднього запиту. Автоповтору немає.
