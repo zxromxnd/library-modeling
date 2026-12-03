@@ -41,6 +41,9 @@ stateDiagram-v2
     AtomicIssue --> Unknown: відповідь втрачено або тайм-аут
     Unknown --> History: система просить бібліотекаря перевірити історію
     History --> Displayed: результат показано, автоматичного повтору немає
-    Success --> Displayed: система → бібліотекар, номер видачі та строк
-    Failure --> Displayed: [читач існує] система → бібліотекар, усі помилки
+    state "Передати результат через UI" as Delivery
+    Success --> Delivery: API надсилає success(loanId, dueOn) до UI
+    Delivery --> Displayed: UI показує результат бібліотекарю
+    Delivery --> Unknown: UI отримує responseTimeout, відповідь втрачено
+    Failure --> Delivery: [читач існує] API надсилає rejected(errors) до UI
     Displayed --> [*]: завершити без очікування підтвердження
