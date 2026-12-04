@@ -1,0 +1,49 @@
+sequenceDiagram
+    actor B as Бібліотекар
+    participant UI as Робоче місце
+    participant API as API
+    participant S as Сервіс бібліотеки
+    participant R as Сховище
+    B->>UI: зареєструватиЧитача(data)
+    UI->>API: registerReader(data)
+    activate API
+    API->>S: registerReader(data)
+    activate S
+    S->>R: insertReader(data)
+    activate R
+    R-->>S: readerId
+    deactivate R
+    S-->>API: registered(readerId)
+    deactivate S
+    API-->>UI: registered(readerId)
+    deactivate API
+    UI->>API: createLoan(readerId, copyId, dates)
+    activate API
+    API->>S: issueCopy(request)
+    activate S
+    par перевірка читача та примірника
+        S->>R: findReaderAndCopy(readerId, copyId)
+        activate R
+        R-->>S: recordsResult
+        deactivate R
+    and перевірка дат
+        S->>S: validateDates(dates)
+    end
+    alt повторні перевірки успішні
+        S->>R: createLoanIfAvailable(request)
+        activate R
+        alt примірник доступний у момент атомарного запису
+            R-->>S: created(loanId, dueOn)
+            S-->>API: success(loanId, dueOn)
+        else примірник уже зайнятий
+            R-->>S: unavailable
+            S-->>API: rejected(copyUnavailable)
+        end
+        deactivate R
+    else помилки валідації
+        S-->>API: rejected(errors)
+    end
+    deactivate S
+    API-->>UI: result
+    deactivate API
+    UI-->>B: результат, реєстрацію збережено

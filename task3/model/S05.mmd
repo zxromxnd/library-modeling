@@ -1,0 +1,60 @@
+sequenceDiagram
+    actor A as Бібліотекар A
+    actor B as Бібліотекар B
+    participant UA as Робоче місце A
+    participant UB as Робоче місце B
+    participant API as API видачі
+    participant S as Сервіс видачі
+    participant R as Сховище бібліотеки
+    par надходження A
+        A->>UA: оформитиВидачу(requestA)
+        UA->>API: createLoan(requestA)
+    and надходження B
+        B->>UB: оформитиВидачу(requestB)
+        UB->>API: createLoan(requestB)
+    end
+    Note over API,R: Показано допустимий порядок A, потім B
+    activate API
+    API->>S: issueCopy(requestA)
+    activate S
+    par існування записів
+        S->>R: findReaderAndCopy(readerA, copy101)
+        activate R
+        R-->>S: reader, copy
+        deactivate R
+    and дати
+        S->>S: validateDates(requestA)
+    end
+    opt записи існують і дати коректні
+        S->>R: createLoanIfAvailable(requestA)
+        activate R
+        R-->>S: created(loanId, dueOn)
+        deactivate R
+        S-->>API: resultA
+    end
+    deactivate S
+    API-->>UA: resultA
+    deactivate API
+    UA-->>A: показатиРезультат(resultA)
+    activate API
+    API->>S: issueCopy(requestB)
+    activate S
+    par існування записів
+        S->>R: findReaderAndCopy(readerB, copy101)
+        activate R
+        R-->>S: reader, copy
+        deactivate R
+    and дати
+        S->>S: validateDates(requestB)
+    end
+    opt записи існують і дати коректні
+        S->>R: createLoanIfAvailable(requestB)
+        activate R
+        R-->>S: unavailable
+        deactivate R
+        S-->>API: resultB
+    end
+    deactivate S
+    API-->>UB: resultB
+    deactivate API
+    UB-->>B: показатиРезультат(resultB)
