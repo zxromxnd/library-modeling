@@ -4,7 +4,7 @@
 
 PR: https://github.com/zxromxnd/library-modeling/pull/4
 
-[Матеріали для власного DEFENSE](DEFENSE-FACTS.md).
+[Деталі перевірки](DEFENSE-FACTS.md).
 
 ## Діаграми
 
