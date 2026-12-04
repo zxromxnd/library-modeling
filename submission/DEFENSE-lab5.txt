@@ -1,0 +1,3 @@
+Завдання 5. Особистий DEFENSE пишеться у шаблоні Classroom.
+Факти, критерії та SHA: https://github.com/zxromxnd/library-modeling/blob/lab5-architecture/task5/DEFENSE-FACTS.md
+PR: https://github.com/zxromxnd/library-modeling/pull/6
