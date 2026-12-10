@@ -17,7 +17,7 @@ sequenceDiagram
         AA->>SA: issueCopy(requestA)
         activate SA
         par записи A
-            SA->>R: findReaderAndCopy(readerA, copy101)
+            SA->>R: findReaderAndCopy(readerA, inventory_number=101)
             activate R
             R-->>SA: recordsFound
             deactivate R
@@ -33,7 +33,7 @@ sequenceDiagram
         AB->>SB: issueCopy(requestB)
         activate SB
         par записи B
-            SB->>R: findReaderAndCopy(readerB, copy101)
+            SB->>R: findReaderAndCopy(readerB, inventory_number=101)
             activate R
             R-->>SB: recordsFound
             deactivate R

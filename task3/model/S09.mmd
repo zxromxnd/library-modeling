@@ -10,7 +10,7 @@ sequenceDiagram
     API->>S: issueCopy(request)
     activate S
     par перевірка читача та примірника
-        S->>R: findReaderAndCopy(readerId, copyId)
+        S->>R: findReaderAndCopy(readerId, inventory_number)
         activate R
         R-->>S: recordsFound
         deactivate R

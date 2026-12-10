@@ -10,7 +10,7 @@ sequenceDiagram
     API->>S: issueCopy(request)
     activate S
     par перевірка читача та примірника
-        S->>R: findReaderAndCopy(readerId, copyId)
+        S->>R: findReaderAndCopy(readerId, inventory_number)
         activate R
         R-->>S: recordsFound
         deactivate R
@@ -32,12 +32,12 @@ sequenceDiagram
     deactivate API
     UI->>UI: responseTimeout()
     UI-->>B: результат невідомий, перевірте історію
-    B->>UI: відкритиІсторію(readerId, copyId)
-    UI->>API: getLoanHistory(readerId, copyId)
+    B->>UI: відкритиІсторію(readerId, inventory_number)
+    UI->>API: getLoanHistory(readerId, inventory_number)
     activate API
-    API->>S: getLoanHistory(readerId, copyId)
+    API->>S: getLoanHistory(readerId, inventory_number)
     activate S
-    S->>R: findLoans(readerId, copyId)
+    S->>R: findLoans(readerId, inventory_number)
     activate R
     R-->>S: history
     deactivate R

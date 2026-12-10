@@ -17,12 +17,12 @@ sequenceDiagram
     deactivate S
     API-->>UI: registered(readerId)
     deactivate API
-    UI->>API: createLoan(readerId, copyId, dates)
+    UI->>API: createLoan(readerId, inventory_number, dates)
     activate API
     API->>S: issueCopy(request)
     activate S
     par перевірка читача та примірника
-        S->>R: findReaderAndCopy(readerId, copyId)
+        S->>R: findReaderAndCopy(readerId, inventory_number)
         activate R
         R-->>S: recordsResult
         deactivate R
