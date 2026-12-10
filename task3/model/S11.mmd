@@ -23,7 +23,7 @@ sequenceDiagram
     API-->>UI: registrationOffered
     deactivate API
     UI-->>B: зареєструвати або скасувати
-    alt бібліотекар скасовує
+    opt бібліотекар скасовує
         B->>UI: cancelRegistration()
         UI-->>B: операцію завершено без нових записів
     end

@@ -17,10 +17,10 @@ sequenceDiagram
     and дати
         S->>S: validateDates(issuedOn, dueOn)
     end
-    opt дати коректні, читач існує, примірника немає
+    break дати коректні, читач існує, примірника немає
         S-->>API: rejected(copyNotFound)
+        deactivate S
+        API-->>UI: result
+        deactivate API
+        UI-->>B: показатиРезультат(result)
     end
-    deactivate S
-    API-->>UI: result
-    deactivate API
-    UI-->>B: показатиРезультат(result)

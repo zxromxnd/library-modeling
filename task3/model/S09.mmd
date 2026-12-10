@@ -19,12 +19,12 @@ sequenceDiagram
     end
     S->>R: createLoanIfAvailable(request)
     activate R
-    alt сховище підтвердило відкат
+    break сховище підтвердило відкат
         R-->>S: rolledBack(storageError)
         S-->>API: failed(storageError)
-    end
     deactivate R
     deactivate S
     API-->>UI: failed(storageError)
     deactivate API
     UI-->>B: помилка збереження, видачу не створено
+    end

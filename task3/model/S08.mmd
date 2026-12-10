@@ -18,10 +18,10 @@ sequenceDiagram
         S->>S: validateDates(dates)
     end
     S->>S: collectErrors()
-    alt список помилок непорожній
+    break список помилок непорожній
         S-->>API: rejected(readerNotFound, invalidDates)
+        deactivate S
+        API-->>UI: errors
+        deactivate API
+        UI-->>B: показати обидві помилки та запропонувати реєстрацію
     end
-    deactivate S
-    API-->>UI: errors
-    deactivate API
-    UI-->>B: показати обидві помилки та запропонувати реєстрацію

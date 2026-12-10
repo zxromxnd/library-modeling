@@ -17,14 +17,14 @@ sequenceDiagram
     and дати
         S->>S: validateDates(issuedOn, dueOn)
     end
-    opt дати коректні, записи існують
+    break примірник уже має активну видачу
         S->>R: createLoanIfAvailable(request)
         activate R
         R-->>S: unavailable
         deactivate R
         S-->>API: rejected(copyUnavailable)
-    end
     deactivate S
     API-->>UI: result
     deactivate API
     UI-->>B: показатиРезультат(result)
+    end
