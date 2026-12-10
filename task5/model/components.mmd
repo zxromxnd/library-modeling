@@ -1,27 +1,23 @@
 flowchart LR
     user["Бібліотекар"]
     subgraph boundary["Система обліку бібліотеки"]
-      UI["«component» Робоче місце"]
-      API["«component» API видачі"]
-      Service["«component» Сервіс видачі"]
-      Data["«component» Data Access"]
-      DB[("«component» БД бібліотеки")]
-      IApi(("ILoanAPI: createLoan, registerReader, getLoanHistory, findCopy"))
-      IService(("IIssueCopy: issueCopy, registerReader, getLoanHistory, findCopy"))
-      IStore(("ILibraryStore: findReaderAndCopy, createLoanIfAvailable, insertReader, findLoans, findCopy"))
-      IData(("IDataSession"))
-      Auth["«component» Аутентифікація"]
-      IAuth(("IAuthentication"))
-      Auth -- provides --> IAuth
-      UI -. requires .-> IAuth
-      API -. requires .-> IAuth
-      UI -. requires .-> IApi
-      API -- provides --> IApi
-      API -. requires .-> IService
-      Service -- provides --> IService
-      Service -. requires .-> IStore
-      Data -- provides --> IStore
-      Data -. requires .-> IData
-      DB -- provides --> IData
+        UI["«component» Робоче місце"]
+        API["«component» API видачі"]
+        Service["«component» Сервіс видачі"]
+        Data["«component» Data Access"]
+        DB[("«component» БД бібліотеки")]
+        Auth["«component» Аутентифікація"]
+        IApi(("ILoanAPI"))
+        IStore(("ILibraryStore"))
+        IAuth(("IAuthentication"))
+        API -- provides --> IApi
+        UI -. requires .-> IApi
+        API -. використовує .-> Service
+        Data -- provides --> IStore
+        Service -. requires .-> IStore
+        Data -. використовує .-> DB
+        Auth -- provides --> IAuth
+        UI -. requires .-> IAuth
+        API -. requires .-> IAuth
     end
     user --> UI

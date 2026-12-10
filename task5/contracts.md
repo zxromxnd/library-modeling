@@ -1,41 +1,63 @@
 # Контракти та трасування
 
-| Інтерфейс | Постачальник | Споживач | Операції / джерело |
+## Інтерфейси
+
+| Інтерфейс | Постачальник | Споживач | Операції | Причина виділення |
+|---|---|---|---|---|
+| ILoanAPI | API видачі | Робоче місце | createLoan, registerReader, getLoanHistory, findCopy | Стабільна межа клієнта; заміна серверного входу зберігає виклики UI |
+| ILibraryStore | Data Access | Сервіс видачі | findReaderAndCopy, createLoanIfAvailable, insertReader, findLoans, findCopy | Реалізацію збереження можна замінити незалежно від правил видачі |
+| IAuthentication | Аутентифікація | Робоче місце, API | login, validateSession | Механізм входу можна замінити без зміни предметних операцій |
+
+API → Сервіс видачі та Data Access → БД є залежностями всередині застосунку. Окремих замінних інтерфейсів між ними не потрібно. Стрілка provides іде від постачальника до контракту, requires - від споживача до контракту.
+
+## Операції та результати
+
+| API | Сервіс | ILibraryStore | Результат і відповідник sequence |
 |---|---|---|---|
-| ILoanAPI | API | UI | createLoan, registerReader, getLoanHistory, findCopy; S01-S11, F12 |
-| IIssueCopy | Сервіс | API | issueCopy, registerReader, getLoanHistory, findCopy; F01-F12 |
-| ILibraryStore | Data Access | Сервіс | findReaderAndCopy, createLoanIfAvailable, insertReader, findLoans, findCopy; ER, S01-S11, F12 |
-| IDataSession | БД | Data Access | транзакції предметних даних, commit/rollback; F04-F05, F10 |
-| IAuthentication | Аутентифікація | UI, API | login, validateSession; N04 |
+| createLoan(request) | issueCopy(request) | findReaderAndCopy(readerId, inventory_number); createLoanIfAvailable(request) | success(loanId, dueOn), rejected(errors), failed(storageError); S01-S11 |
+| registerReader(data) | registerReader(data) | insertReader(data) | registered(readerId); S07 |
+| getLoanHistory(readerId, inventory_number) | getLoanHistory(readerId, inventory_number) | findLoans(readerId, inventory_number) | history; S10 |
+| findCopy(inventory_number) | findCopy(inventory_number) | findCopy(inventory_number) | copy або notFound; [спільний пошук](../task3/model/find-copy.mmd) |
 
-Сховище повертає created, unavailable або підтверджений rolledBack. Відсутня відповідь не означає rolledBack. Особистий вхід не додає зв'язку працівника до предметної Видачі. UI відображає всі незалежні помилки та пропонує перевірити історію за невідомого результату.
+request містить readerId, inventory_number, issuedOn і dueOn. readerId відповідає reader_id, loanId - loan_id, issuedOn - issued_on, dueOn - due_on. Назва inventory_number збігається з ER. createLoan, issueCopy і createLoanIfAvailable - різні рівні однієї операції, тому їхні назви збережено.
 
+findReaderAndCopy повертає дані та помилки відсутності записів. Дати перевіряє сервіс локально. createLoanIfAvailable атомарно перевіряє доступність і створює Видачу або повертає unavailable чи rolledBack після підтвердженого відкату. Одночасні запити серіалізуються для того самого inventory_number. Пошук findCopy не резервує примірник. insertReader зберігає читача незалежно від подальшого результату видачі.
 
-## Трасування компонентів і залежностей
+Після втрати відповіді результат для UI невідомий. Порожня історія або тайм-аут її читання зберігають заборону повтору createLoan. Закриття вікна не скасовує збережену видачу.
 
-| Компонент / залежність | Джерело і відповідальність |
-|---|---|
-| Бібліотекар -> UI | Єдиний актор UC-L01, показ результатів F06, усіх помилок F09 та історії F11 |
-| UI requires ILoanAPI; API provides ILoanAPI | createLoan, registerReader, getLoanHistory у S01-S11; findCopy за F12 |
-| API requires IIssueCopy; Сервіс provides IIssueCopy | issueCopy у всіх sequence; локальна validateDates за F02, збір помилок за F09 |
-| Сервіс requires ILibraryStore; Data Access provides ILibraryStore | Читач, Примірник, Видача з ER; atomic createLoanIfAvailable за F03-F05; S07 insertReader; S10 findLoans |
-| Data Access requires IDataSession; БД provides IDataSession | атомарність та підтверджений відкат S05/S09, стани AtomicIssue/Failure процесу |
-| UI та API require IAuthentication; Аутентифікація provides IAuthentication | login та validateSession за N04; чинна сесія є передумовою S01-S11 |
+## Аутентифікація та межа даних
 
-Для кожного required-інтерфейсу показаний один provider. N01-N02 стосуються UI, N03 усього шляху UI/API/Сервіс/Data Access/БД, N05 атомарного контракту сховища. Навантажувальні вимірювання належать майбутній реалізації; ця робота перевіряє узгодженість моделі.
+login надає доступ працівнику, validateSession перевіряє чинність сесії. За відсутньої або простроченої сесії API відхиляє запит до виклику сервісу. Вхід у task3 є передумовою сценаріїв. Автора видачі не зберігаємо.
 
+Внутрішня модель облікових записів і сесій поза обсягом предметної ER, оскільки вона описує бібліотечний облік. Місце та спосіб їхнього зберігання цією архітектурою не задаються. Компонент БД бібліотеки містить предметні сутності ER; залежності аутентифікації від цієї БД немає.
 
-## Відповідність операцій рівням
+## Трасування компонентів
 
-| UI → API | API → сервіс | Сервіс → ILibraryStore | Sequence |
+| Компонент | Вимоги | Взаємодія | Процес | Дані |
+|---|---|---|---|---|
+| Робоче місце | F06, F08, F11, F12; N01, N02 | UI у S01-S11, find-copy | RegistrationChoice, Delivery, Unknown, History | Введення readerId, inventory_number, дат і даних читача |
+| API видачі | F01, F06, F08, F11, F12; N04 | API у S01-S11, find-copy | Received, Delivery | Параметри та результати предметних операцій |
+| Сервіс видачі | F01-F11 | S у S01-S11 | Validation, Decision, AtomicIssue | Читач, Примірник, Видача |
+| Data Access | F01, F03-F05, F07, F08, F10-F12; N05 | R у S01-S11, find-copy | FindRecords, AtomicIssue, Register, History | Читач, Примірник, Видача |
+| БД бібліотеки | F04, F05, F07, F10; N05 | Внутрішнє збереження за R | AtomicIssue, Register | Автор, Видання, Примірник, Читач, Видача з ER |
+| Аутентифікація | N04 | Передумова входу S01-S11 | Передумова створення запиту | Внутрішня схема облікових записів і сесій поза обсягом ER |
+
+## Трасування залежностей
+
+| Залежність | Вимоги | Sequence і процес | Зміст |
 |---|---|---|---|
-| createLoan(request) | issueCopy(request) | findReaderAndCopy(readerId, inventory_number), createLoanIfAvailable(request) | S01-S11 |
-| registerReader(data) | registerReader(data) | insertReader(data) | S07 |
-| getLoanHistory(readerId, inventory_number) | getLoanHistory(readerId, inventory_number) | findLoans(readerId, inventory_number) | S10 |
-| findCopy(inventory_number) | findCopy(inventory_number) | findCopy(inventory_number) | [Пошук](../task3/model/find-copy.mmd) перед видачею |
+| Бібліотекар → UI | F06, F08, F11, F12 | B → UI; RegistrationChoice, History | Дії працівника |
+| UI requires ILoanAPI; API provides ILoanAPI | F01, F06, F08, F11, F12 | UI → API у S01-S11, find-copy; Received, Delivery | Передати запит та отримати результат |
+| API → Сервіс | F01-F11 | API → S; Validation, AtomicIssue | Виконати предметні правила |
+| Сервіс requires ILibraryStore; Data Access provides ILibraryStore | F01, F03-F05, F08, F10-F12 | S → R; FindRecords, AtomicIssue, Register, History | Читання й атомарне збереження |
+| Data Access → БД | F04, F05, F07, F10; N05 | Усередині R; AtomicIssue, Register | Транзакції предметних даних |
+| UI requires IAuthentication; Auth provides IAuthentication | N04 | Передумова входу | login |
+| API requires IAuthentication; Auth provides IAuthentication | N04 | Передумова доступу до createLoan | validateSession |
 
-inventory_number відповідає Примірник.inventory_number; readerId - Читач.reader_id; loanId - Видача.loan_id; issuedOn і dueOn - issued_on і due_on. Різні назви createLoan, issueCopy та createLoanIfAvailable збережено як назви різних рівнів.
+## Поза обсягом
 
-## Межа даних аутентифікації
-
-IAuthentication надає login і validateSession. API відхиляє запит без чинної сесії до виконання предметної операції. Внутрішні таблиці облікових записів і сесій винесено за обсяг ER: вона описує бібліотечний облік. Схема не задає спосіб або місце зберігання цих службових даних. Предметна БД містить сутності ER; поля issuedBy у Видачі немає.
+- Облікові записи та сесії: внутрішня схема механізму доступу, а не предметний облік книг.
+- Облік працівника у Видачі: потрібне лише обмеження доступу.
+- Деталізація повернення й ведення каталогу: окремі UC; тут поглиблено видачу.
+- Закупівлі та списання: не входять до погодженого домену.
+- SMS і платежі: відсутні у вибраних сценаріях, зовнішні інтеграції не потрібні.
