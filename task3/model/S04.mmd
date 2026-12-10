@@ -4,6 +4,7 @@ sequenceDiagram
     participant API as API видачі
     participant S as Сервіс видачі
     participant R as Сховище бібліотеки
+    Note over B,R: S04: записи існують, dueOn передує issuedOn
     B->>UI: оформитиВидачу(request)
     activate UI
     UI->>API: createLoan(request)
@@ -24,5 +25,5 @@ sequenceDiagram
         API-->>UI: result
         deactivate API
         UI-->>B: показатиРезультат(result)
-    deactivate UI
+        deactivate UI
     end
