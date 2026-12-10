@@ -5,6 +5,7 @@ sequenceDiagram
     participant S as Сервіс бібліотеки
     participant R as Сховище
     B->>UI: зареєструватиЧитача(data)
+    activate UI
     UI->>API: registerReader(data)
     activate API
     API->>S: registerReader(data)
@@ -47,3 +48,4 @@ sequenceDiagram
     API-->>UI: result
     deactivate API
     UI-->>B: результат, реєстрацію збережено
+    deactivate UI

@@ -5,6 +5,7 @@ sequenceDiagram
     participant S as Сервіс бібліотеки
     participant R as Сховище
     B->>UI: оформитиВидачу(request)
+    activate UI
     UI->>API: createLoan(request)
     activate API
     API->>S: issueCopy(request)
@@ -32,7 +33,9 @@ sequenceDiagram
     deactivate API
     UI->>UI: responseTimeout()
     UI-->>B: результат невідомий, перевірте історію
+    deactivate UI
     B->>UI: відкритиІсторію(readerId, inventory_number)
+    activate UI
     UI->>API: getLoanHistory(readerId, inventory_number)
     activate API
     API->>S: getLoanHistory(readerId, inventory_number)
@@ -51,4 +54,5 @@ sequenceDiagram
     else видачу поки не знайдено
         UI-->>B: стан попереднього запиту ще потребує перевірки
     end
-    Note over B,R: Відсутність запису сама не доводить завершення попереднього запиту. Автоповтору немає.
+    Note over B,R: Відсутність запису сама не доводить завершення попереднього запиту. Повтор заблоковано до встановлення результату першого запиту.
+    deactivate UI
