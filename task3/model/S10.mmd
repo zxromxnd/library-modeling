@@ -5,12 +5,13 @@ sequenceDiagram
     participant S as Сервіс бібліотеки
     participant R as Сховище
     B->>UI: оформитиВидачу(request)
+    activate UI
     UI->>API: createLoan(request)
     activate API
     API->>S: issueCopy(request)
     activate S
     par перевірка читача та примірника
-        S->>R: findReaderAndCopy(readerId, copyId)
+        S->>R: findReaderAndCopy(readerId, inventory_number)
         activate R
         R-->>S: recordsFound
         deactivate R
@@ -32,23 +33,32 @@ sequenceDiagram
     deactivate API
     UI->>UI: responseTimeout()
     UI-->>B: результат невідомий, перевірте історію
-    B->>UI: відкритиІсторію(readerId, copyId)
-    UI->>API: getLoanHistory(readerId, copyId)
+    deactivate UI
+    B->>UI: відкритиІсторію(readerId, inventory_number)
+    activate UI
+    UI->>API: getLoanHistory(readerId, inventory_number)
     activate API
-    API->>S: getLoanHistory(readerId, copyId)
+    API->>S: getLoanHistory(readerId, inventory_number)
     activate S
-    S->>R: findLoans(readerId, copyId)
+    S->>R: findLoans(readerId, inventory_number)
     activate R
     R-->>S: history
     deactivate R
     S-->>API: history
     deactivate S
-    API-->>UI: history
-    deactivate API
-    UI-->>B: показатиІсторію(history)
-    alt видачу знайдено
-        B->>UI: завершити без повтору
-    else видачу поки не знайдено
-        UI-->>B: стан попереднього запиту ще потребує перевірки
+    alt відповідь з історією доставлено
+        API-->>UI: history
+        UI-->>B: показатиІсторію(history)
+        alt видачу знайдено
+            UI-->>B: loanId та dueOn, завершення без повтору
+        else видачу не знайдено
+            UI-->>B: результат невідомий, повтор заблоковано
+        end
+    else відповідь з історією втрачено
+        API--xUI: history
+        UI->>UI: responseTimeout()
+        UI-->>B: результат невідомий, повтор заблоковано
     end
-    Note over B,R: Відсутність запису сама не доводить завершення попереднього запиту. Автоповтору немає.
+    deactivate API
+    deactivate UI
+    Note over B,R: Порожня історія не доводить завершення першого запиту. Повтор заблоковано до встановлення його результату.
