@@ -1,60 +1,69 @@
 stateDiagram-v2
     state "Запит отримано" as Received
-    state "Паралельна перевірка" as Validation
-    state "Атомарно перевірити доступність і створити" as AtomicIssue
-    state "Успіх" as Success
+    state "Очікується завершення перевірок" as Validation
+    state "Очікується результат збереження" as AtomicIssue
+    state "Видачу збережено" as Success
     state "Відмова без нової видачі" as Failure
-    state "Результат передано бібліотекарю" as Displayed
+    state "Очікується доставка результату" as Delivery
+    state "Результат показано" as Displayed
+    state "Результат невідомий" as Unknown
+    state "Очікується відповідь з історією" as History
+    state "Повтор заблоковано, результат невідомий" as Pending
+    state "Очікується вибір щодо реєстрації" as RegistrationChoice
+    state "Очікується результат реєстрації" as Register
+    state "Реєстрацію скасовано" as Cancelled
     state Decision <<choice>>
-    [*] --> Received: бібліотекар надсилає createLoan
-    Received --> Validation
+    state HistoryDecision <<choice>>
+    state DeliveryDecision <<choice>>
+    [*] --> Received
+    Received --> Validation: / перевірити записи та дати
     state Validation {
-        state Records {
-            state "Знайти читача і примірник" as FindRecords
+        state "Перевірка записів" as Records {
+            state "Очікуються відомості про записи" as FindRecords
+            state "Відомості про записи отримано" as RecordsResult
             [*] --> FindRecords
-            FindRecords --> RecordsResult: зберегти found або notFound
+            FindRecords --> RecordsResult: recordsResult
             RecordsResult --> [*]
         }
         --
-        state Dates {
-            state "Порівняти дати" as CheckDates
+        state "Перевірка дат" as Dates {
+            state "Очікується результат перевірки дат" as CheckDates
+            state "Результат перевірки дат отримано" as DatesResult
             [*] --> CheckDates
-            CheckDates --> DatesResult: зберегти valid або invalid
+            CheckDates --> DatesResult: datesValidated
             DatesResult --> [*]
         }
     }
-    Validation --> Decision: обидві перевірки завершено
-    Decision --> Failure: [є помилки] зібрати всі незалежні помилки
-    Decision --> AtomicIssue: [дати коректні і записи існують]
-    AtomicIssue --> Success: створено одну видачу
-    AtomicIssue --> Failure: примірник уже виданий
-    AtomicIssue --> Failure: підтверджено відкат після збою
-    state "Результат невідомий" as Unknown
-    state "Ручна перевірка історії" as History
-    state "Запропонувати реєстрацію" as RegistrationChoice
-    state "Реєстрація читача" as Register
-    Failure --> RegistrationChoice: [читач відсутній] система показує всі помилки та пропонує реєстрацію
-    RegistrationChoice --> Register: бібліотекар обрав реєстрацію
-    state "Реєстрацію скасовано" as Cancelled
-    RegistrationChoice --> Cancelled: cancelRegistration / UI показує скасування
+    Validation --> Decision
+    Decision --> Failure: [є помилки] / зібрати всі незалежні помилки
+    Decision --> AtomicIssue: [помилок немає] / createLoanIfAvailable
+    AtomicIssue --> Success: created(loanId, dueOn)
+    AtomicIssue --> Failure: unavailable
+    AtomicIssue --> Failure: rolledBack(storageError)
+    Success --> Delivery: / надіслати success(loanId, dueOn)
+    Failure --> Delivery: / надіслати rejected(errors) або failed(storageError)
+    Delivery --> DeliveryDecision: resultReceived
+    DeliveryDecision --> RegistrationChoice: [readerNotFound у помилках] / показати помилки та запропонувати реєстрацію
+    DeliveryDecision --> Displayed: [readerNotFound відсутній] / показати результат
+    Delivery --> Unknown: responseTimeout / показати невідомий результат
+    AtomicIssue --> Unknown: responseTimeout / показати невідомий результат
+    RegistrationChoice --> Cancelled: cancelRegistration / показати скасування
     Cancelled --> [*]
-    Register --> Received: читача збережено, повторити перевірки
+    RegistrationChoice --> Register: registerReader(data)
+    Register --> Received: registered(readerId) / повторити запит видачі
     note right of Register
+        S07: реєстрація успішна.
         Читач зберігається окремо від видачі.
-        Відмова повторної видачі не видаляє читача.
+        Повторний запит знову перевіряє всі умови.
     end note
-    AtomicIssue --> Unknown: відповідь втрачено або тайм-аут
-    Unknown --> History: система просить бібліотекаря перевірити історію
-    state "Історія отримана" as HistoryDecision
-    state "Невизначеність збережено, повтор заблоковано" as Pending
-    History --> HistoryDecision: API передає history до UI
-    HistoryDecision --> Displayed: [видачу знайдено] UI показує номер і строк
-    HistoryDecision --> Pending: [видачу не знайдено] UI повідомляє про невизначеність
-    History --> Pending: responseTimeout під час читання історії
-    Pending --> [*]: завершити перегляд без повторного createLoan
-    state "Передати результат через UI" as Delivery
-    Success --> Delivery: API надсилає success(loanId, dueOn) до UI
-    Delivery --> Displayed: UI показує результат бібліотекарю
-    Delivery --> Unknown: UI отримує responseTimeout, відповідь втрачено
-    Failure --> Delivery: [читач існує] API надсилає rejected(errors) до UI
-    Displayed --> [*]: завершити без очікування підтвердження
+    Unknown --> History: getLoanHistory(readerId, inventory_number)
+    History --> HistoryDecision: history
+    HistoryDecision --> Displayed: [видачу знайдено] / показати loanId та dueOn
+    HistoryDecision --> Pending: [видачу не знайдено] / залишити повтор заблокованим
+    History --> Pending: responseTimeout / залишити повтор заблокованим
+    Pending --> [*]
+    Displayed --> [*]
+    note right of Pending
+        Завершення перегляду не дозволяє повтор createLoan.
+        Закриття вікна не скасовує збережену видачу.
+    end note
