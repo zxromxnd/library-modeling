@@ -26,3 +26,15 @@
 | Аутентифікація requires IAccountStore; БД provides IAccountStore | особистий вхід N04; службові записи окремі від предметної ER, без issuedBy |
 
 Для кожного required-інтерфейсу показаний один provider. N01-N02 стосуються UI, N03 усього шляху UI/API/Сервіс/Data Access/БД, N05 атомарного контракту сховища. Навантажувальні вимірювання належать майбутній реалізації; ця робота перевіряє узгодженість моделі.
+
+
+## Відповідність операцій рівням
+
+| UI → API | API → сервіс | Сервіс → ILibraryStore | Sequence |
+|---|---|---|---|
+| createLoan(request) | issueCopy(request) | findReaderAndCopy(readerId, inventory_number), createLoanIfAvailable(request) | S01-S11 |
+| registerReader(data) | registerReader(data) | insertReader(data) | S07 |
+| getLoanHistory(readerId, inventory_number) | getLoanHistory(readerId, inventory_number) | findLoans(readerId, inventory_number) | S10 |
+| findCopy(inventory_number) | findCopy(inventory_number) | findCopy(inventory_number) | [Пошук](../task3/model/find-copy.mmd) перед видачею |
+
+inventory_number відповідає Примірник.inventory_number; readerId - Читач.reader_id; loanId - Видача.loan_id; issuedOn і dueOn - issued_on і due_on. Різні назви createLoan, issueCopy та createLoanIfAvailable збережено як назви різних рівнів.
