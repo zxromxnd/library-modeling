@@ -39,7 +39,6 @@ stateDiagram-v2
     RegistrationChoice --> Cancelled: cancelRegistration / UI показує скасування
     Cancelled --> [*]
     Register --> Received: читача збережено, повторити перевірки
-    Register --> Delivery: API надсилає registrationFailed після підтвердженого відкату
     note right of Register
         Читач зберігається окремо від видачі.
         Відмова повторної видачі не видаляє читача.
