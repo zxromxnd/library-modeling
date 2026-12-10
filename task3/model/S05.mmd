@@ -3,58 +3,73 @@ sequenceDiagram
     actor B as Бібліотекар B
     participant UA as Робоче місце A
     participant UB as Робоче місце B
-    participant API as API видачі
-    participant S as Сервіс видачі
+    participant AA as API запиту A
+    participant AB as API запиту B
+    participant SA as Сервіс запиту A
+    participant SB as Сервіс запиту B
     participant R as Сховище бібліотеки
-    par надходження A
+    Note over AA,SB: Окремі контексти двох запитів у тих самих API та сервісі
+    par запит A
         A->>UA: оформитиВидачу(requestA)
-        UA->>API: createLoan(requestA)
-    and надходження B
+        activate UA
+        UA->>AA: createLoan(requestA)
+        activate AA
+        AA->>SA: issueCopy(requestA)
+        activate SA
+        par записи A
+            SA->>R: findReaderAndCopy(readerA, inventory_number=101)
+            activate R
+            R-->>SA: recordsFound
+            deactivate R
+        and дати A
+            SA->>SA: validateDates(requestA)
+        end
+        SA->>R: createLoanIfAvailable(requestA)
+    and запит B
         B->>UB: оформитиВидачу(requestB)
-        UB->>API: createLoan(requestB)
+        activate UB
+        UB->>AB: createLoan(requestB)
+        activate AB
+        AB->>SB: issueCopy(requestB)
+        activate SB
+        par записи B
+            SB->>R: findReaderAndCopy(readerB, inventory_number=101)
+            activate R
+            R-->>SB: recordsFound
+            deactivate R
+        and дати B
+            SB->>SB: validateDates(requestB)
+        end
+        SB->>R: createLoanIfAvailable(requestB)
     end
-    Note over API,R: Показано допустимий порядок A, потім B
-    activate API
-    API->>S: issueCopy(requestA)
-    activate S
-    par існування записів
-        S->>R: findReaderAndCopy(readerA, copy101)
-        activate R
-        R-->>S: reader, copy
-        deactivate R
-    and дати
-        S->>S: validateDates(requestA)
+    activate R
+    Note over SA,R: Обидва запити очікують відповідь, тут показано захоплення блокування запитом A
+    critical транзакція A під блокуванням примірника
+        R->>R: перевірити доступність та створити видачу A
+        Note right of R: B очікує блокування того самого примірника
+        R->>R: commit A, звільнити блокування
     end
-    opt записи існують і дати коректні
-        S->>R: createLoanIfAvailable(requestA)
-        activate R
-        R-->>S: created(loanId, dueOn)
-        deactivate R
-        S-->>API: resultA
+    R-->>SA: created(loanId, dueOn)
+    critical транзакція B після отримання блокування
+        R->>R: перевірити доступність, знайти активну видачу A
     end
-    deactivate S
-    API-->>UA: resultA
-    deactivate API
-    UA-->>A: показатиРезультат(resultA)
-    activate API
-    API->>S: issueCopy(requestB)
-    activate S
-    par існування записів
-        S->>R: findReaderAndCopy(readerB, copy101)
-        activate R
-        R-->>S: reader, copy
-        deactivate R
-    and дати
-        S->>S: validateDates(requestB)
+    R-->>SB: unavailable
+    deactivate R
+    par відповідь A
+        SA-->>AA: success(loanId, dueOn)
+        deactivate SA
+        AA-->>UA: success(loanId, dueOn)
+        deactivate AA
+        UA-->>A: показати успішну видачу
+        deactivate UA
+    and відповідь B
+        SB-->>AB: rejected(copyUnavailable)
+        deactivate SB
+        AB-->>UB: rejected(copyUnavailable)
+        deactivate AB
+        UB-->>B: показати відмову
+        deactivate UB
     end
-    opt записи існують і дати коректні
-        S->>R: createLoanIfAvailable(requestB)
-        activate R
-        R-->>S: unavailable
-        deactivate R
-        S-->>API: resultB
+    opt першим блокування отримав B
+        Note over A,R: Результати міняються місцями, рівно одна видача за обох порядків
     end
-    deactivate S
-    API-->>UB: resultB
-    deactivate API
-    UB-->>B: показатиРезультат(resultB)

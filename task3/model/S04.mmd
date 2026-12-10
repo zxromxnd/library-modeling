@@ -5,22 +5,24 @@ sequenceDiagram
     participant S as Сервіс видачі
     participant R as Сховище бібліотеки
     B->>UI: оформитиВидачу(request)
+    activate UI
     UI->>API: createLoan(request)
     activate API
     API->>S: issueCopy(request)
     activate S
     par існування записів
-        S->>R: findReaderAndCopy(readerId, copyId)
+        S->>R: findReaderAndCopy(readerId, inventory_number)
         activate R
         R-->>S: recordsResult
         deactivate R
     and дати
         S->>S: validateDates(issuedOn, dueOn)
     end
-    opt dueOn менше issuedOn
+    break dueOn менше issuedOn
         S-->>API: rejected(invalidDates)
+        deactivate S
+        API-->>UI: result
+        deactivate API
+        UI-->>B: показатиРезультат(result)
+    deactivate UI
     end
-    deactivate S
-    API-->>UI: result
-    deactivate API
-    UI-->>B: показатиРезультат(result)
