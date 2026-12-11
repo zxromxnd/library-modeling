@@ -4,6 +4,7 @@ sequenceDiagram
     participant API as API видачі
     participant S as Сервіс видачі
     participant R as Сховище бібліотеки
+    Note over B,R: S03: записи існують, дати коректні, примірник уже виданий
     B->>UI: оформитиВидачу(request)
     activate UI
     UI->>API: createLoan(request)
@@ -18,15 +19,15 @@ sequenceDiagram
     and дати
         S->>S: validateDates(issuedOn, dueOn)
     end
-    break примірник уже має активну видачу
-        S->>R: createLoanIfAvailable(request)
-        activate R
-        R-->>S: unavailable
-        deactivate R
+    S->>R: createLoanIfAvailable(request)
+    activate R
+    R-->>S: unavailable
+    deactivate R
+    break сховище повернуло unavailable
         S-->>API: rejected(copyUnavailable)
-    deactivate S
-    API-->>UI: result
-    deactivate API
-    UI-->>B: показатиРезультат(result)
-    deactivate UI
+        deactivate S
+        API-->>UI: result
+        deactivate API
+        UI-->>B: показатиРезультат(result)
+        deactivate UI
     end

@@ -43,33 +43,37 @@ sequenceDiagram
         SB->>R: createLoanIfAvailable(requestB)
     end
     activate R
-    Note over SA,R: Обидва запити очікують відповідь, тут показано захоплення блокування запитом A
-    critical транзакція A під блокуванням примірника
-        R->>R: перевірити доступність та створити видачу A
-        Note right of R: B очікує блокування того самого примірника
-        R->>R: commit A, звільнити блокування
+    Note over SA,R: Обидва запити очікують відповіді сховища
+    critical серіалізація транзакцій для одного inventory_number
+        alt блокування першим отримав A
+            R->>R: A перевіряє доступність, створює видачу, commit і звільнення блокування
+            Note right of R: B очікує завершення транзакції A
+            R-->>SA: created(loanId, dueOn)
+            R->>R: B отримує блокування, знаходить активну видачу A
+            R-->>SB: unavailable
+        else блокування першим отримав B
+            R->>R: B перевіряє доступність, створює видачу, commit і звільнення блокування
+            Note right of R: A очікує завершення транзакції B
+            R-->>SB: created(loanId, dueOn)
+            R->>R: A отримує блокування, знаходить активну видачу B
+            R-->>SA: unavailable
+        end
     end
-    R-->>SA: created(loanId, dueOn)
-    critical транзакція B після отримання блокування
-        R->>R: перевірити доступність, знайти активну видачу A
-    end
-    R-->>SB: unavailable
     deactivate R
     par відповідь A
-        SA-->>AA: success(loanId, dueOn)
+        SA-->>AA: resultA
         deactivate SA
-        AA-->>UA: success(loanId, dueOn)
+        AA-->>UA: resultA
         deactivate AA
-        UA-->>A: показати успішну видачу
+        UA-->>A: показати resultA
         deactivate UA
     and відповідь B
-        SB-->>AB: rejected(copyUnavailable)
+        SB-->>AB: resultB
         deactivate SB
-        AB-->>UB: rejected(copyUnavailable)
+        AB-->>UB: resultB
         deactivate AB
-        UB-->>B: показати відмову
+        UB-->>B: показати resultB
         deactivate UB
     end
-    opt першим блокування отримав B
-        Note over A,R: Результати міняються місцями, рівно одна видача за обох порядків
-    end
+    Note over A,R: created перетворюється на success, unavailable на rejected(copyUnavailable)
+    Note over A,R: За обох порядків рівно один успіх і одна відмова

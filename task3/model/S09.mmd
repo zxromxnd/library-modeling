@@ -4,6 +4,7 @@ sequenceDiagram
     participant API as API
     participant S as Сервіс бібліотеки
     participant R as Сховище
+    Note over B,R: S09: вхідні дані коректні, сховище підтверджує відкат
     B->>UI: оформитиВидачу(request)
     activate UI
     UI->>API: createLoan(request)
@@ -20,13 +21,13 @@ sequenceDiagram
     end
     S->>R: createLoanIfAvailable(request)
     activate R
+    R-->>S: rolledBack(storageError)
     break сховище підтвердило відкат
-        R-->>S: rolledBack(storageError)
         S-->>API: failed(storageError)
-    deactivate R
-    deactivate S
-    API-->>UI: failed(storageError)
-    deactivate API
-    UI-->>B: помилка збереження, видачу не створено
-    deactivate UI
+        deactivate R
+        deactivate S
+        API-->>UI: failed(storageError)
+        deactivate API
+        UI-->>B: помилка збереження, видачу не створено
+        deactivate UI
     end
