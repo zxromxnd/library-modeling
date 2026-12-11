@@ -4,6 +4,7 @@ sequenceDiagram
     participant API as API
     participant S as Сервіс бібліотеки
     participant R as Сховище
+    Note over B,R: S08: читача немає, dueOn передує issuedOn
     B->>UI: оформитиВидачу(request)
     activate UI
     UI->>API: createLoan(request)
@@ -25,5 +26,5 @@ sequenceDiagram
         API-->>UI: errors
         deactivate API
         UI-->>B: показати обидві помилки та запропонувати реєстрацію
-    deactivate UI
+        deactivate UI
     end
