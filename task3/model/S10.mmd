@@ -6,7 +6,8 @@ sequenceDiagram
     participant R as Сховище бібліотеки
     B->>UI: оформитиВидачу(request)
     activate UI
-    UI->>API: createLoan(request)
+    UI->>UI: зберегти requestId для запиту
+    UI->>API: createLoan(request з requestId)
     activate API
     API->>S: issueCopy(request)
     activate S
@@ -21,44 +22,67 @@ sequenceDiagram
     S->>R: createLoanIfAvailable(request)
     activate R
     alt запис підтверджено
-        R-->>S: created(loanId)
-        S-->>API: success(loanId)
-    else відкат підтверджено серверу
+        R-->>S: created(loanId, dueOn)
+    else відкат підтверджено
         R-->>S: rolledBack(storageError)
-        S-->>API: failed(storageError)
     end
     deactivate R
+    alt запис створено
+        S-->>API: success(loanId, dueOn)
+    else відкат
+        S-->>API: failed(storageError)
+    end
     deactivate S
     API--xUI: відповідь втрачено
     deactivate API
     UI->>UI: responseTimeout()
-    UI-->>B: результат невідомий, перевірте історію
+    UI-->>B: результат невідомий, повтор заблоковано
     deactivate UI
-    B->>UI: відкритиІсторію(readerId, inventory_number)
-    activate UI
-    UI->>API: getLoanHistory(readerId, inventory_number)
-    activate API
-    API->>S: getLoanHistory(readerId, inventory_number)
-    activate S
-    S->>R: findLoans(readerId, inventory_number)
-    activate R
-    R-->>S: history
-    deactivate R
-    S-->>API: history
-    deactivate S
-    alt відповідь з історією доставлено
-        API-->>UI: history
-        UI-->>B: показатиІсторію(history)
-        alt видачу знайдено
-            UI-->>B: loanId та dueOn, завершення без повтору
-        else видачу не знайдено
+    loop доки результат невідомий, лише за дією бібліотекаря
+        B->>UI: перевірити результат
+        activate UI
+        UI->>API: getLoanHistory(readerId, inventory_number)
+        activate API
+        API->>S: getLoanHistory(readerId, inventory_number)
+        activate S
+        S->>R: findLoans(readerId, inventory_number)
+        activate R
+        R-->>S: history
+        deactivate R
+        S-->>API: history
+        deactivate S
+        alt історію отримано
+            API-->>UI: history
+            alt збіг requestId
+                UI-->>B: loanId і dueOn, завершено
+            else збігу немає
+                UI->>API: getLoanStatus(requestId)
+                API->>S: getLoanStatus(requestId)
+                activate S
+                S->>R: findRequest(requestId)
+                activate R
+                R-->>S: status
+                deactivate R
+                S-->>API: status
+                deactivate S
+                alt відповідь отримано
+                    API-->>UI: status
+                    alt completed
+                        UI-->>B: loanId і dueOn, завершено
+                    else rolledBack
+                        UI-->>B: дозволено новий ручний запит з усіма перевірками
+                    else processing або notFound
+                        UI-->>B: повтор заблоковано, перевірте пізніше
+                    end
+                else тайм-аут статусу
+                    API--xUI: status
+                    UI-->>B: результат невідомий, повтор заблоковано
+                end
+            end
+        else відповідь з історією втрачено
+            API--xUI: history
             UI-->>B: результат невідомий, повтор заблоковано
         end
-    else відповідь з історією втрачено
-        API--xUI: history
-        UI->>UI: responseTimeout()
-        UI-->>B: результат невідомий, повтор заблоковано
+        deactivate API
+        deactivate UI
     end
-    deactivate API
-    deactivate UI
-    Note over B,R: Порожня історія не доводить завершення першого запиту. Повтор заблоковано до встановлення його результату.
