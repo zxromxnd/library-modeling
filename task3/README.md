@@ -1,6 +1,6 @@
 # Завдання 3: Взаємодія
 
-Точка входу: [DEFENSE](DEFENSE.md).
+[Специфікація](spec.md) · [Аудит](ai/audit.md) · [Діалог](ai/dialog.md) · [Рішення](adr/0001-design.md). Захист подано в Classroom.
 
 Джерела діаграм та SVG: [model](model/).
 
