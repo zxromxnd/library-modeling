@@ -46,7 +46,6 @@ stateDiagram-v2
     DeliveryDecision --> RegistrationChoice: [readerNotFound у помилках] / показати помилки та запропонувати реєстрацію
     DeliveryDecision --> Displayed: [readerNotFound відсутній] / показати результат
     Delivery --> Unknown: responseTimeout / показати невідомий результат
-    AtomicIssue --> Unknown: responseTimeout / показати невідомий результат
     RegistrationChoice --> Cancelled: cancelRegistration / показати скасування
     Cancelled --> [*]
     RegistrationChoice --> Register: registerReader(data)
