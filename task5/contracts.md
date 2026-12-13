@@ -4,8 +4,8 @@
 
 | Інтерфейс | Постачальник | Споживач | Операції | Причина виділення |
 |---|---|---|---|---|
-| ILoanAPI | API видачі | Робоче місце | createLoan, registerReader, getLoanHistory, findCopy | Стабільна межа клієнта; заміна серверного входу зберігає виклики UI |
-| ILibraryStore | Data Access | Сервіс видачі | findReaderAndCopy, createLoanIfAvailable, insertReader, findLoans, findCopy | Реалізацію збереження можна замінити незалежно від правил видачі |
+| ILoanAPI | API видачі | Робоче місце | createLoan, registerReader, getLoanHistory, getLoanStatus, findCopy | Стабільна межа клієнта; заміна серверного входу зберігає виклики UI |
+| ILibraryStore | Data Access | Сервіс видачі | findReaderAndCopy, createLoanIfAvailable, insertReader, findLoans, findRequest, findCopy | Реалізацію збереження можна замінити незалежно від правил видачі |
 | IAuthentication | Аутентифікація | Робоче місце, API | login, validateSession | Механізм входу можна замінити без зміни предметних операцій |
 
 API → Сервіс видачі та Data Access → БД є залежностями всередині застосунку. Окремих замінних інтерфейсів між ними не потрібно. На порту постачальника показано коло, на стороні споживача дугу. IAuthentication показано для двох споживачів.
@@ -16,14 +16,24 @@ API → Сервіс видачі та Data Access → БД є залежнос�
 |---|---|---|---|
 | createLoan(request) | issueCopy(request) | findReaderAndCopy(readerId, inventory_number); createLoanIfAvailable(request) | success(loanId, dueOn), rejected(errors), failed(storageError); S01-S11 |
 | registerReader(data) | registerReader(data) | insertReader(data) | registered(readerId); S07 |
-| getLoanHistory(readerId, inventory_number) | getLoanHistory(readerId, inventory_number) | findLoans(readerId, inventory_number) | history; S10 |
+| getLoanStatus(requestId) | getLoanStatus(requestId) | findRequest(requestId) | processing, completed(loanId, dueOn), rolledBack, notFound; S10, F11, Status |
+| getLoanHistory(readerId, inventory_number) | getLoanStatus(requestId) | getLoanStatus(requestId) | findRequest(requestId) | processing, completed(loanId, dueOn), rolledBack, notFound; S10, F11, Status |
+| getLoanHistory(readerId, inventory_number) | findLoans(readerId, inventory_number) | history; S10 |
 | findCopy(inventory_number) | findCopy(inventory_number) | findCopy(inventory_number) | copy або notFound; [спільний пошук](../task3/model/find-copy.mmd) |
 
-request містить readerId, inventory_number, issuedOn і dueOn. readerId відповідає reader_id, loanId - loan_id, issuedOn - issued_on, dueOn - due_on. Назва inventory_number збігається з ER. createLoan, issueCopy і createLoanIfAvailable - різні рівні однієї операції, тому їхні назви збережено.
+request містить requestId, readerId, inventory_number, issuedOn і dueOn. readerId відповідає reader_id, loanId - loan_id, issuedOn - issued_on, dueOn - due_on. Назва inventory_number збігається з ER. createLoan, issueCopy і createLoanIfAvailable - різні рівні однієї операції, тому їхні назви збережено.
 
 findReaderAndCopy повертає дані та помилки відсутності записів. Дати перевіряє сервіс локально. createLoanIfAvailable атомарно перевіряє доступність і створює Видачу або повертає unavailable чи rolledBack після підтвердженого відкату. Одночасні запити серіалізуються для того самого inventory_number. Пошук findCopy повертає примірник із поточною доступністю, обчисленою за активними видачами. Похідна доступність не зберігається в ER. Пошук не резервує примірник. insertReader зберігає читача незалежно від подальшого результату видачі.
 
 Після втрати відповіді результат для UI невідомий. Порожня історія або тайм-аут її читання зберігають заборону повтору createLoan. Закриття вікна не скасовує збережену видачу.
+
+## Стан запиту S10
+
+UI зберігає унікальний requestId до відправлення. API передає його через issueCopy у createLoanIfAvailable. Data Access реєструє processing у службовій таблиці тієї самої БД поза предметною ER. Запис видачі та зміна стану на completed із loanId відбуваються в одній транзакції під блокуванням запису запиту. Повторний виклик з тим самим ключем повертає наявний стан без другої видачі.
+
+Після підтвердженого відкату окрема транзакція фіксує rolledBack. Після перезапуску сервіс звіряє незавершені записи під тим самим блокуванням. Лише після завершення попередньої транзакції та виключення пізнього запису дозволено зафіксувати відкат. Перед записом виконавець перевіряє, що стан досі processing.
+
+findLoans збагачує історію ідентифікатором запиту через loanId. За відсутності збігу бібліотекар перевіряє статус у межах тієї самої ручної дії. Лише rolledBack після перевірки історії дозволяє новий запит з іншим ключем. Тайм-аут, processing і notFound залишають повтор заблокованим. Читання статусу не створює видачі.
 
 ## Аутентифікація та межа даних
 
