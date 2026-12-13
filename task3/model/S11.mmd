@@ -1,9 +1,9 @@
 sequenceDiagram
     actor B as Бібліотекар
     participant UI as Робоче місце
-    participant API as API
-    participant S as Сервіс бібліотеки
-    participant R as Сховище
+    participant API as API видачі
+    participant S as Сервіс видачі
+    participant R as Сховище бібліотеки
     B->>UI: оформитиВидачу(request)
     activate UI
     UI->>API: createLoan(request)
@@ -19,15 +19,15 @@ sequenceDiagram
         S->>S: validateDates(dates)
         Note right of S: У цьому сценарії дати коректні
     end
-    S-->>API: rejected(readerNotFound)
-    deactivate S
-    API-->>UI: registrationOffered
-    deactivate API
-    UI-->>B: зареєструвати або скасувати
-    deactivate UI
-    opt бібліотекар скасовує
+    break читача не знайдено, бібліотекар скасовує реєстрацію
+        S-->>API: rejected(readerNotFound)
+        deactivate S
+        API-->>UI: registrationOffered
+        deactivate API
+        UI-->>B: зареєструвати або скасувати
+        deactivate UI
         B->>UI: cancelRegistration()
-    activate UI
+        activate UI
         UI-->>B: операцію завершено без нових записів
-    deactivate UI
+        deactivate UI
     end
