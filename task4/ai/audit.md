@@ -1,3 +1,15 @@
+# Повторна перевірка
+
+[Діалог](dialog.md) · [Критерії](../spec.md)
+
+| Перевірка | Критерій | Зміни |
+|---|---|---|
+| Тайм-аут до відповіді сховища виходив за межі S10. Втрату показано під час доставки. | P8 | [a45ced3e2cd1](https://github.com/zxromxnd/library-modeling/commit/a45ced3e2cd1) |
+| Pending завершував процес. Ручна перевірка тепер має вихід через completed або rolledBack. | P9 | [51a86bfeae37](https://github.com/zxromxnd/library-modeling/commit/51a86bfeae37) |
+| Уточнено учасників реєстрації та перевірено переходи в [таблиці](../events.md). | P10 | [bcf116418b80](https://github.com/zxromxnd/library-modeling/commit/bcf116418b80) |
+
+## Попередній аудит
+
 # Аудит завдання 4
 
 Джерела перевірки: рев’ю, [письмові рішення](decisions-2026-12-11.md), [специфікація](../spec.md), моделі та сценарії UC-L01.
