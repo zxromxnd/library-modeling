@@ -48,8 +48,8 @@ stateDiagram-v2
     Delivery --> Unknown: responseTimeout / показати невідомий результат
     RegistrationChoice --> Cancelled: cancelRegistration / показати скасування
     Cancelled --> [*]
-    RegistrationChoice --> Register: registerReader(data)
-    Register --> Received: registered(readerId) / повторити запит видачі
+    RegistrationChoice --> Register: вибір бібліотекаря / UI надсилає registerReader(data) до API
+    Register --> Received: API повертає registered(readerId) до UI / повторити запит видачі
     note right of Register
         S07: реєстрація успішна.
         Читач зберігається окремо від видачі.
