@@ -22,9 +22,9 @@ sequenceDiagram
     S->>R: createLoanIfAvailable(request)
     activate R
     R-->>S: rolledBack(storageError)
+    deactivate R
     break сховище підтвердило відкат
         S-->>API: failed(storageError)
-        deactivate R
         deactivate S
         API-->>UI: failed(storageError)
         deactivate API
