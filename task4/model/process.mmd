@@ -57,10 +57,19 @@ stateDiagram-v2
     end note
     Unknown --> History: getLoanHistory(readerId, inventory_number)
     History --> HistoryDecision: history
-    HistoryDecision --> Displayed: [видачу знайдено] / показати loanId та dueOn
-    HistoryDecision --> Pending: [видачу не знайдено] / залишити повтор заблокованим
+    HistoryDecision --> Displayed: [збіг requestId] / показати loanId та dueOn
+    HistoryDecision --> Status: [немає збігу] / getLoanStatus(requestId)
     History --> Pending: responseTimeout / залишити повтор заблокованим
-    Pending --> [*]
+    state "Очікується стан запиту" as Status
+    state "Ручний повтор дозволено" as Retry
+    Status --> Displayed: completed / показати loanId та dueOn
+    Status --> Retry: rolledBack
+    Status --> Pending: processing
+    Status --> Pending: notFound
+    Status --> Pending: responseTimeout
+    Pending --> History: бібліотекар перевіряє результат / getLoanHistory
+    Retry --> Received: ручний повтор / новий requestId
+    Retry --> [*]: відмова від повтору
     Displayed --> [*]
     note right of Pending
         Завершення перегляду не дозволяє повтор createLoan.
