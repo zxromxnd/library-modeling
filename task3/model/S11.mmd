@@ -19,13 +19,15 @@ sequenceDiagram
         S->>S: validateDates(dates)
         Note right of S: У цьому сценарії дати коректні
     end
-    S-->>API: rejected(readerNotFound)
-    deactivate S
-    API-->>UI: registrationOffered
-    deactivate API
-    UI-->>B: зареєструвати або скасувати
-    deactivate UI
-    B->>UI: cancelRegistration()
-    activate UI
-    UI-->>B: операцію завершено без нових записів
-    deactivate UI
+    break читача не знайдено, бібліотекар скасовує реєстрацію
+        S-->>API: rejected(readerNotFound)
+        deactivate S
+        API-->>UI: registrationOffered
+        deactivate API
+        UI-->>B: зареєструвати або скасувати
+        deactivate UI
+        B->>UI: cancelRegistration()
+        activate UI
+        UI-->>B: операцію завершено без нових записів
+        deactivate UI
+    end
