@@ -1,9 +1,9 @@
 sequenceDiagram
     actor B as Бібліотекар
     participant UI as Робоче місце
-    participant API as API
-    participant S as Сервіс бібліотеки
-    participant R as Сховище
+    participant API as API видачі
+    participant S as Сервіс видачі
+    participant R as Сховище бібліотеки
     B->>UI: оформитиВидачу(request)
     activate UI
     UI->>API: createLoan(request)
@@ -25,9 +25,7 @@ sequenceDiagram
     deactivate API
     UI-->>B: зареєструвати або скасувати
     deactivate UI
-    opt бібліотекар скасовує
-        B->>UI: cancelRegistration()
+    B->>UI: cancelRegistration()
     activate UI
-        UI-->>B: операцію завершено без нових записів
+    UI-->>B: операцію завершено без нових записів
     deactivate UI
-    end

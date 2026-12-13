@@ -1,9 +1,9 @@
 sequenceDiagram
     actor B as Бібліотекар
     participant UI as Робоче місце
-    participant API as API
-    participant S as Сервіс бібліотеки
-    participant R as Сховище
+    participant API as API видачі
+    participant S as Сервіс видачі
+    participant R as Сховище бібліотеки
     Note over B,R: S08: читача немає, dueOn передує issuedOn
     B->>UI: оформитиВидачу(request)
     activate UI
