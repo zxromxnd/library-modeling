@@ -1,0 +1,79 @@
+sequenceDiagram
+    actor A as Бібліотекар A
+    actor B as Бібліотекар B
+    participant UA as Робоче місце A
+    participant UB as Робоче місце B
+    participant AA as API видачі запиту A
+    participant AB as API видачі запиту B
+    participant SA as Сервіс видачі запиту A
+    participant SB as Сервіс видачі запиту B
+    participant R as Сховище бібліотеки
+    Note over AA,SB: Окремі контексти двох запитів у тих самих API та сервісі
+    par запит A
+        A->>UA: оформитиВидачу(requestA)
+        activate UA
+        UA->>AA: createLoan(requestA)
+        activate AA
+        AA->>SA: issueCopy(requestA)
+        activate SA
+        par записи A
+            SA->>R: findReaderAndCopy(readerA, inventory_number=101)
+            activate R
+            R-->>SA: recordsFound
+            deactivate R
+        and дати A
+            SA->>SA: validateDates(requestA)
+        end
+        SA->>R: createLoanIfAvailable(requestA)
+    and запит B
+        B->>UB: оформитиВидачу(requestB)
+        activate UB
+        UB->>AB: createLoan(requestB)
+        activate AB
+        AB->>SB: issueCopy(requestB)
+        activate SB
+        par записи B
+            SB->>R: findReaderAndCopy(readerB, inventory_number=101)
+            activate R
+            R-->>SB: recordsFound
+            deactivate R
+        and дати B
+            SB->>SB: validateDates(requestB)
+        end
+        SB->>R: createLoanIfAvailable(requestB)
+    end
+    activate R
+    Note over SA,R: Обидва запити очікують відповіді сховища
+    critical серіалізація транзакцій для одного inventory_number
+        alt блокування першим отримав A
+            R->>R: A перевіряє доступність, створює видачу, commit і звільнення блокування
+            Note right of R: B очікує завершення транзакції A
+            R-->>SA: created(loanId, dueOn)
+            R->>R: B отримує блокування, знаходить активну видачу A
+            R-->>SB: unavailable
+        else блокування першим отримав B
+            R->>R: B перевіряє доступність, створює видачу, commit і звільнення блокування
+            Note right of R: A очікує завершення транзакції B
+            R-->>SB: created(loanId, dueOn)
+            R->>R: A отримує блокування, знаходить активну видачу B
+            R-->>SA: unavailable
+        end
+    end
+    deactivate R
+    par відповідь A
+        SA-->>AA: resultA
+        deactivate SA
+        AA-->>UA: resultA
+        deactivate AA
+        UA-->>A: показати resultA
+        deactivate UA
+    and відповідь B
+        SB-->>AB: resultB
+        deactivate SB
+        AB-->>UB: resultB
+        deactivate AB
+        UB-->>B: показати resultB
+        deactivate UB
+    end
+    Note over A,R: created перетворюється на success, unavailable на rejected(copyUnavailable)
+    Note over A,R: За обох порядків рівно один успіх і одна відмова

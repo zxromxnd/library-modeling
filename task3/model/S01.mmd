@@ -1,0 +1,34 @@
+sequenceDiagram
+    actor B as Бібліотекар
+    participant UI as Робоче місце
+    participant API as API видачі
+    participant S as Сервіс видачі
+    participant R as Сховище бібліотеки
+    B->>UI: оформитиВидачу(request)
+    activate UI
+    UI->>API: createLoan(request)
+    activate API
+    API->>S: issueCopy(request)
+    activate S
+    par існування записів
+        S->>R: findReaderAndCopy(readerId, inventory_number)
+        activate R
+        R-->>S: recordsResult
+        deactivate R
+    and дати
+        S->>S: validateDates(issuedOn, dueOn)
+    end
+    alt записи існують і дати коректні
+        S->>R: createLoanIfAvailable(request)
+        activate R
+        R-->>S: created(loanId, dueOn)
+        deactivate R
+        S-->>API: success(loanId, dueOn)
+    else передумови не виконано
+        S-->>API: rejected(reason)
+    end
+    deactivate S
+    API-->>UI: result
+    deactivate API
+    UI-->>B: показатиРезультат(result)
+    deactivate UI

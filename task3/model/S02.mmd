@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor B as Бібліотекар
+    participant UI as Робоче місце
+    participant API as API видачі
+    participant S as Сервіс видачі
+    participant R as Сховище бібліотеки
+    Note over B,R: S02: читача немає, дати коректні
+    B->>UI: оформитиВидачу(request)
+    activate UI
+    UI->>API: createLoan(request)
+    activate API
+    API->>S: issueCopy(request)
+    activate S
+    par існування записів
+        S->>R: findReaderAndCopy(readerId, inventory_number)
+        activate R
+        R-->>S: readerNotFound
+        deactivate R
+    and дати
+        S->>S: validateDates(issuedOn, dueOn)
+    end
+    break дати коректні, читача немає
+        S-->>API: rejected(readerNotFound)
+        deactivate S
+        API-->>UI: result
+        deactivate API
+        UI-->>B: показати помилку та запропонувати реєстрацію або скасування
+        deactivate UI
+    end
