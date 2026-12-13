@@ -1,15 +1,11 @@
-# Завдання 5: Архітектура
+# Архітектура бібліотеки
 
 Точка входу: [DEFENSE](DEFENSE.md).
 
-Джерела діаграм та SVG: [model](model/).
+[UML](model/components.svg) · [PlantUML](model/components.puml) · [Контракти](contracts.md)
 
-Відтворення з кореня репозиторію:
+З кореня проєкту з Java і PlantUML 1.2025.10
 
-```powershell
-npm install --no-save @mermaid-js/mermaid-cli@12.0.0
-powershell -ExecutionPolicy Bypass -File tools/render-models.ps1
-python tools/check_models.py
+```sh
+java -jar plantuml.jar -charset UTF-8 -tsvg task5/model/components.puml
 ```
-
-Для Edge параметр скрипту: `-BrowserPath "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"`.
