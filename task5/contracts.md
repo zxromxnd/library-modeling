@@ -45,7 +45,7 @@ login надає доступ працівнику, validateSession переві
 
 | Компонент | Вимоги | Взаємодія | Процес | Дані |
 |---|---|---|---|---|
-| Робоче місце | F06, F08, F11, F12; N01, N02 | UI у S01-S11, find-copy | RegistrationChoice, Delivery, Unknown, History | Введення readerId, inventory_number, дат і даних читача |
+| Робоче місце | F06, F08, F11, F12; N01, N02 | UI у S01-S11, find-copy | RegistrationChoice, Delivery, Unknown, History, Status, Pending, Retry | Введення readerId, inventory_number, дат і даних читача |
 | API видачі | F01, F06, F08, F11, F12; N04 | API у S01-S11, find-copy | Received, Delivery | Параметри та результати предметних операцій |
 | Сервіс видачі | F01-F11 | S у S01-S11 | Validation, Decision, AtomicIssue | Читач, Примірник, Видача |
 | Data Access | F01, F03-F05, F07, F08, F10-F12; N05 | R у S01-S11, find-copy | FindRecords, AtomicIssue, Register, History | Читач, Примірник, Видача |
@@ -59,10 +59,10 @@ login надає доступ працівнику, validateSession переві
 | Бібліотекар → UI | F06, F08, F11, F12 | B → UI; RegistrationChoice, History | Дії працівника |
 | UI requires ILoanAPI; API provides ILoanAPI | F01, F06, F08, F11, F12 | UI → API у S01-S11, find-copy; Received, Delivery | Передати запит та отримати результат |
 | API → Сервіс | F01-F11 | API → S; Validation, AtomicIssue | Виконати предметні правила |
-| Сервіс requires ILibraryStore; Data Access provides ILibraryStore | F01, F03-F05, F08, F10-F12 | S → R; FindRecords, AtomicIssue, Register, History | Читання й атомарне збереження |
-| Data Access → БД | F04, F05, F07, F10; N05 | Усередині R; AtomicIssue, Register | Транзакції предметних даних |
+| Сервіс requires ILibraryStore; Data Access provides ILibraryStore | F01, F03-F05, F08, F10-F12 | S → R; FindRecords, AtomicIssue, Register, History, Status | Читання й атомарне збереження |
+| Data Access → БД | F04, F05, F07, F10; N05 | Усередині R; AtomicIssue, Register, History, Status | Транзакції предметних даних |
 | UI requires IAuthentication; Auth provides IAuthentication | N04 | Передумова входу | login |
-| API requires IAuthentication; Auth provides IAuthentication | N04 | Передумова доступу до createLoan | validateSession |
+| API requires IAuthentication; Auth provides IAuthentication | N04 | Передумова доступу до createLoan, registerReader, findCopy, getLoanHistory, getLoanStatus | validateSession |
 
 ## Поза обсягом
 
