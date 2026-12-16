@@ -1,0 +1,16 @@
+flowchart LR
+    librarian["Бібліотекар (актор)"]
+    subgraph system["Система обліку бібліотеки"]
+      issue(["UC-L01 Видати примірник"])
+      register(["Зареєструвати читача"])
+      returnCopy(["Прийняти повернення"])
+      search(["Знайти примірник"])
+      history(["Перевірити історію видач"])
+    end
+    librarian --- issue
+    librarian --- register
+    librarian --- returnCopy
+    issue -. "«include»" .-> search
+    returnCopy -. "«include»" .-> search
+    register -. "«extend» [читача немає, бібліотекар обрав реєстрацію]" .-> issue
+    librarian --- history
