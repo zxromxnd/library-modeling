@@ -46,8 +46,8 @@ login надає доступ працівнику, validateSession переві
 | Компонент | Вимоги | Взаємодія | Процес | Дані |
 |---|---|---|---|---|
 | Робоче місце | F06, F08, F11, F12; N01, N02 | UI у S01-S11, find-copy | RegistrationChoice, Delivery, Unknown, History, Status, Pending, Retry | Введення readerId, inventory_number, дат і даних читача |
-| API видачі | F01, F06, F08, F11, F12; N04 | API у S01-S11, find-copy | Received, Delivery | Параметри та результати предметних операцій |
-| Сервіс видачі | F01-F11 | S у S01-S11 | Validation, Decision, AtomicIssue | Читач, Примірник, Видача |
+| API видачі | F01, F06, F08, F11, F12; N04 | API у S01-S11, find-copy | Received, Delivery, History, Status | Параметри та результати предметних операцій |
+| Сервіс видачі | F01-F12 | S у S01-S11, find-copy | Validation, Decision, AtomicIssue, History, Status | Читач, Примірник, Видача |
 | Data Access | F01, F03-F05, F07, F08, F10-F12; N05 | R у S01-S11, find-copy | FindRecords, AtomicIssue, Register, History | Читач, Примірник, Видача |
 | БД бібліотеки | F04, F05, F07, F10; N05 | Внутрішнє збереження за R | AtomicIssue, Register | Автор, Видання, Примірник, Читач, Видача з ER |
 | Аутентифікація | N04 | Передумова входу S01-S11 | Передумова створення запиту | Внутрішня схема облікових записів і сесій поза обсягом ER |
@@ -57,8 +57,8 @@ login надає доступ працівнику, validateSession переві
 | Залежність | Вимоги | Sequence і процес | Зміст |
 |---|---|---|---|
 | Бібліотекар → UI | F06, F08, F11, F12 | B → UI; RegistrationChoice, History | Дії працівника |
-| UI requires ILoanAPI; API provides ILoanAPI | F01, F06, F08, F11, F12 | UI → API у S01-S11, find-copy; Received, Delivery | Передати запит та отримати результат |
-| API → Сервіс | F01-F11 | API → S; Validation, AtomicIssue | Виконати предметні правила |
+| UI requires ILoanAPI; API provides ILoanAPI | F01, F06, F08, F11, F12 | UI → API у S01-S11, find-copy; Received, Delivery, History, Status | Передати запит та отримати результат |
+| API → Сервіс | F01-F12 | API → S, find-copy; Validation, AtomicIssue, History, Status | Виконати предметні правила |
 | Сервіс requires ILibraryStore; Data Access provides ILibraryStore | F01, F03-F05, F08, F10-F12 | S → R; FindRecords, AtomicIssue, Register, History, Status | Читання й атомарне збереження |
 | Data Access → БД | F04, F05, F07, F10; N05 | Усередині R; AtomicIssue, Register, History, Status | Транзакції предметних даних |
 | UI requires IAuthentication; Auth provides IAuthentication | N04 | Передумова входу | login |
