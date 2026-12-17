@@ -1,34 +1,29 @@
 @startuml
 skinparam componentStyle uml2
 skinparam shadowing false
+skinparam nodesep 125
+skinparam ranksep 65
 skinparam defaultFontName Arial
 actor "Бібліотекар" as B
 rectangle "Система обліку бібліотеки" {
 component "Робоче місце" as UI {
-port u
-port login
+portout "HTTP" as client
 }
 component "API видачі" as API {
-port apiPort
-port session
+portin "HTTP" as endpoint
 }
-component "Аутентифікація" as Auth {
-port authUI
-port authAPI
-}
-component "Сервіс видачі" as Service {
-port store
-}
+component "Аутентифікація" as Auth
+component "Сервіс видачі" as Service
 component "Data Access" as DA {
-port dataPort
+portout "SQL-запити" as sql
 }
 database "БД бібліотеки" as DB
-u -(0- apiPort : ILoanAPI
-login -(0- authUI : IAuthentication
-session -(0- authAPI : IAuthentication
+client -(0-- endpoint : ILoanAPI
+UI -(0-- Auth : IAuthentication
+API -(0- Auth : IAuthentication
 API ..> Service
-store -(0- dataPort : ILibraryStore
-DA ..> DB
+Service -(0- DA : ILibraryStore
+sql ..right.> DB
 }
-B --> UI
+B -right-> UI
 @enduml
