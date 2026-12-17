@@ -29,7 +29,7 @@ findReaderAndCopy повертає дані та помилки відсутно
 
 ## Стан запиту S10
 
-UI зберігає унікальний requestId до відправлення. API передає його через issueCopy у createLoanIfAvailable. Data Access реєструє processing у службовій таблиці тієї самої БД поза предметною ER. Запис видачі та зміна стану на completed із loanId відбуваються в одній транзакції під блокуванням запису запиту. Повторний виклик з тим самим ключем повертає наявний стан без другої видачі.
+UI зберігає унікальний requestId до відправлення. API передає його через issueCopy у createLoanIfAvailable. Data Access реєструє processing у службовій таблиці тієї самої БД поза предметною ER. Запис видачі та зміна стану на completed із loanId і dueOn відбуваються в одній транзакції під блокуванням запису запиту. Повторний виклик з тим самим ключем повертає наявний стан без другої видачі.
 
 Після підтвердженого відкату окрема транзакція фіксує rolledBack. Після перезапуску сервіс звіряє незавершені записи під тим самим блокуванням. Лише після завершення попередньої транзакції та виключення пізнього запису дозволено зафіксувати відкат. Перед записом виконавець перевіряє, що стан досі processing.
 
@@ -48,8 +48,8 @@ login надає доступ працівнику, validateSession переві
 | Робоче місце | F06, F08, F11, F12; N01, N02 | UI у S01-S11, find-copy | RegistrationChoice, Delivery, Unknown, History, Status, Pending, Retry | Введення readerId, inventory_number, дат і даних читача |
 | API видачі | F01, F06, F08, F11, F12; N04 | API у S01-S11, find-copy | Received, Delivery, History, Status | Параметри та результати предметних операцій |
 | Сервіс видачі | F01-F12 | S у S01-S11, find-copy | Validation, Decision, AtomicIssue, History, Status | Читач, Примірник, Видача |
-| Data Access | F01, F03-F05, F07, F08, F10-F12; N05 | R у S01-S11, find-copy | FindRecords, AtomicIssue, Register, History | Читач, Примірник, Видача |
-| БД бібліотеки | F04, F05, F07, F10; N05 | Внутрішнє збереження за R | AtomicIssue, Register | Автор, Видання, Примірник, Читач, Видача з ER |
+| Data Access | F01, F03-F05, F07, F08, F10-F12; N05 | R у S01-S11, find-copy | FindRecords, AtomicIssue, Register, History, Status | Читач, Примірник, Видача, стан запиту |
+| БД бібліотеки | F04, F05, F07, F10, F11; N05 | Внутрішнє збереження за R | AtomicIssue, Register, History, Status | Автор, Видання, Примірник, Читач, Видача з ER та службова таблиця станів поза ER |
 | Аутентифікація | N04 | Передумова входу S01-S11 | Передумова створення запиту | Внутрішня схема облікових записів і сесій поза обсягом ER |
 
 ## Трасування залежностей
@@ -60,11 +60,13 @@ login надає доступ працівнику, validateSession переві
 | UI requires ILoanAPI; API provides ILoanAPI | F01, F06, F08, F11, F12 | UI → API у S01-S11, find-copy; Received, Delivery, History, Status | Передати запит та отримати результат |
 | API → Сервіс | F01-F12 | API → S, find-copy; Validation, AtomicIssue, History, Status | Виконати предметні правила |
 | Сервіс requires ILibraryStore; Data Access provides ILibraryStore | F01, F03-F05, F08, F10-F12 | S → R; FindRecords, AtomicIssue, Register, History, Status | Читання й атомарне збереження |
-| Data Access → БД | F04, F05, F07, F10; N05 | Усередині R; AtomicIssue, Register, History, Status | Транзакції предметних даних |
+| Data Access → БД | F04, F05, F07, F10, F11; N05 | Усередині R; AtomicIssue, Register, History, Status | Транзакції видачі та збереження стану за requestId |
 | UI requires IAuthentication; Auth provides IAuthentication | N04 | Передумова входу | login |
 | API requires IAuthentication; Auth provides IAuthentication | N04 | Передумова доступу до createLoan, registerReader, findCopy, getLoanHistory, getLoanStatus | validateSession |
 
 ## Поза обсягом
+
+- Структура службової таблиці станів запитів у БД бібліотеки винесена за межі предметної ER.
 
 - Облікові записи та сесії: внутрішня схема механізму доступу, а не предметний облік книг.
 - Облік працівника у Видачі: потрібне лише обмеження доступу.
