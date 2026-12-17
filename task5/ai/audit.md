@@ -1,4 +1,17 @@
-# Повторна перевірка
+# Перевірка 17 грудня
+
+[Джерела рішень](provenance.md) · [Відповіді](answers-2026-12-17.txt)
+
+- [78d5271](https://github.com/zxromxnd/library-modeling/commit/78d52716068ca86ab6121a09a07dd59ba1064d33) Первинні повідомлення та власні відповіді до A9, A13, A14.
+- [1a3ab65](https://github.com/zxromxnd/library-modeling/commit/1a3ab653b6a39c9ba07b25fb86d185bdb0fca9d8) A9. Підстави для компонентів і залежностей, трасування пошуку та перевірки стану.
+- [93026a3](https://github.com/zxromxnd/library-modeling/commit/93026a39cc7f0125e667861dfd9097920e4ae23f) A13. Порти на межах HTTP і SQL, оновлений SVG.
+- [e7c329e](https://github.com/zxromxnd/library-modeling/commit/e7c329e872071384096ff068be92b7ee77146430) A14. Службова таблиця поза предметною ER, збереження стану й ручний повтор.
+- [47fc993](https://github.com/zxromxnd/library-modeling/commit/47fc9936223e5ec38a92bdc4528500b1d85778a9) A10. Окремі рядки історії та стану запиту.
+
+Для S10 звірено виклики getLoanHistory → findLoans і getLoanStatus → findRequest. У таблиці операцій кожен рядок має чотири стовпці. У процесі перехід Status → Retry дозволено лише для rolledBack. Стани processing, notFound і тайм-аут ведуть у Pending.
+
+## Перевірка 13 грудня
+
 
 [Діалог](dialog.md) · [Критерії](../spec.md)
 
@@ -35,4 +48,11 @@
 
 ## Відтворення
 
-З кореня: `python tools/check_models.py`. Рендер: `powershell -ExecutionPolicy Bypass -File tools/render-models.ps1`. Джерела `.mmd` та відповідні `.svg` збережено разом.
+У корені проєкту з Java та PlantUML 1.2025.10 виконайте
+
+```sh
+java -jar plantuml.jar -charset UTF-8 -tsvg task5/model/components.puml
+java -Dfile.encoding=UTF-8 -jar plantuml.jar -metadata task5/model/components.svg
+```
+
+Зіставте вбудований текст від @startuml до @enduml з [джерелом](../model/components.puml). На [діаграмі](../model/components.svg) перевірте два кінці HTTP та вихід SQL з Data Access, надані й потрібні інтерфейси. Для структурної перевірки попередніх моделей виконайте `python tools/check_models.py`.

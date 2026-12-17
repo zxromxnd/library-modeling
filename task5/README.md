@@ -1,6 +1,6 @@
 # Архітектура бібліотеки
 
-[Специфікація](spec.md) · [Аудит](ai/audit.md) · [Діалог](ai/dialog.md) · [Рішення](adr/0001-design.md). Захист подано в Classroom.
+[Специфікація](spec.md) · [Аудит](ai/audit.md) · [Слід рішень](ai/provenance.md) · [Рішення](adr/0001-design.md). Захист подано в Classroom.
 
 [UML](model/components.svg) · [PlantUML](model/components.puml) · [Контракти](contracts.md)
 
