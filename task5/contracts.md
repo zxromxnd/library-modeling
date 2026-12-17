@@ -17,8 +17,7 @@ API викликає Сервіс видачі всередині застосу
 | createLoan(request) | issueCopy(request) | findReaderAndCopy(readerId, inventory_number); createLoanIfAvailable(request) | success(loanId, dueOn), rejected(errors), failed(storageError); S01-S11 |
 | registerReader(data) | registerReader(data) | insertReader(data) | registered(readerId); S07 |
 | getLoanStatus(requestId) | getLoanStatus(requestId) | findRequest(requestId) | processing, completed(loanId, dueOn), rolledBack, notFound; S10, F11, Status |
-| getLoanHistory(readerId, inventory_number) | getLoanStatus(requestId) | getLoanStatus(requestId) | findRequest(requestId) | processing, completed(loanId, dueOn), rolledBack, notFound; S10, F11, Status |
-| getLoanHistory(readerId, inventory_number) | findLoans(readerId, inventory_number) | history; S10 |
+| getLoanHistory(readerId, inventory_number) | getLoanHistory(readerId, inventory_number) | findLoans(readerId, inventory_number) | history; S10, F11, History |
 | findCopy(inventory_number) | findCopy(inventory_number) | findCopy(inventory_number) | copy або notFound; [спільний пошук](../task3/model/find-copy.mmd) |
 
 request містить requestId, readerId, inventory_number, issuedOn і dueOn. readerId відповідає reader_id, loanId - loan_id, issuedOn - issued_on, dueOn - due_on. Назва inventory_number збігається з ER. createLoan, issueCopy і createLoanIfAvailable - різні рівні однієї операції, тому їхні назви збережено.
