@@ -1,0 +1,29 @@
+@startuml
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam nodesep 125
+skinparam ranksep 65
+skinparam defaultFontName Arial
+actor "Бібліотекар" as B
+rectangle "Система обліку бібліотеки" {
+component "Робоче місце" as UI {
+portout "HTTP" as client
+}
+component "API видачі" as API {
+portin "HTTP" as endpoint
+}
+component "Аутентифікація" as Auth
+component "Сервіс видачі" as Service
+component "Data Access" as DA {
+portout "SQL-запити" as sql
+}
+database "БД бібліотеки" as DB
+client -(0-- endpoint : ILoanAPI
+UI -(0-- Auth : IAuthentication
+API -(0- Auth : IAuthentication
+API ..> Service
+Service -(0- DA : ILibraryStore
+sql ..right.> DB
+}
+B -right-> UI
+@enduml
